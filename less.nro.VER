@@ -1914,14 +1914,6 @@ When \fIL\fP or \fIC\fP is non-zero, the
 .B "\-S"
 option is ignored,
 and lines longer than the screen width are always truncated.
-.PP
-While the
-.B "\-\-header"
-option is active, 
-lines longer than the screen width are truncated, 
-and the
-.B "\-S"
-option is ignored.
 .RE
 .IP "\fB\-\-hilite\-target\fP"
 Highlights the "target" line, as specified by the \-j option.
