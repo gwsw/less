@@ -1970,15 +1970,12 @@ public void load_line(constant char *str, int attr, int reserve)
 public int longest_line_width(void)
 {
 	POSITION pos;
-	int save_width;
+	int save_width = sc_width;
 	int save_cshift = cshift;
 	int save_hshift = hshift;
 	int sindex;
 	int longest = 0;
 
-	save_width = sc_width;
-	save_cshift = cshift;
-	save_hshift = hshift;
 	sc_width = INT_MAX; /* so forw_line() won't chop */
 	hshift = cshift = 0; /* so sc_width+cshift doesn't overflow */
 	for (sindex = TOP; sindex < sc_height-1; sindex++)
