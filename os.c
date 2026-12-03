@@ -483,6 +483,9 @@ public uintmax umuldiv(uintmax val, uintmax num, uintmax den)
 	 * Like round(val * (double) num / den), but without rounding error.
 	 * Overflow cannot occur, so there is no need for floating point.
 	 */
+	if (den == 0)
+		return 0;
+    {
 	uintmax q = val / den;
 	uintmax r = val % den;
 	uintmax qnum = q * num;
@@ -490,6 +493,7 @@ public uintmax umuldiv(uintmax val, uintmax num, uintmax den)
 	uintmax quot = qnum + rnum / den;
 	uintmax rem = rnum % den;
 	return quot + (den / 2 < rem + (quot & ~den & 1));
+    }
 }
 
 /*
