@@ -16,12 +16,6 @@ extern TermInfo terminfo;
 // env_estr points to the end of the string table. 
 // The env_list array grows backwards from the end of env_buf.
 
-void env_init(EnvBuf* env) {
-	env->env_estr = (char*) env->env_buf;
-	env->env_list = env->env_buf + sizeof(env->env_buf)/sizeof(char*);
-	*--(env->env_list) = NULL;
-}
-
 static void env_check(EnvBuf* env) {
 	if (env->env_estr >= (const char*) env->env_list) {
 		fprintf(stderr, "ENVBUF_SIZE too small!\n");
@@ -67,6 +61,13 @@ void env_addintpair(EnvBuf* env, const char* name, int value) {
 	char buf[64];
 	snprintf(buf, sizeof(buf), "%d", value);
 	env_addpair(env, name, buf);
+}
+
+void env_init(EnvBuf* env) {
+	env->env_estr = (char*) env->env_buf;
+	env->env_list = env->env_buf + sizeof(env->env_buf)/sizeof(char*);
+	*--(env->env_list) = NULL;
+	env_addpair(env, "LESSTEST", "1");
 }
 
 // Is a given env var name one which should be passed to less?
