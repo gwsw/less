@@ -998,6 +998,8 @@ public void screen_size_changed(void)
 	shell_lines = isnullenv(env) ? 1 : atoi(env);
 	if (shell_lines >= sc_height)
 		shell_lines = sc_height - 1;
+	if (shell_lines < 1)
+		shell_lines = 1;
 	wscroll = (sc_height + 1) / 2;
 	calc_jump_sline();
 	calc_shift_count();

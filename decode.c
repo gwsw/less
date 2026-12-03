@@ -676,7 +676,7 @@ static int mouse_button_left(int x, int y, lbool down, lbool drag)
 				last_drag_y = y;
 			}
 		}
-	} else if ((emouse & EMOUSE_LCLICK) && !down)
+	} else if ((emouse & EMOUSE_LCLICK) && !down && y >= 0 && y < sc_height-1)
 	{
 #if OSC8_LINK
 		if (secure_allow(SF_OSC8_OPEN))
@@ -688,7 +688,7 @@ static int mouse_button_left(int x, int y, lbool down, lbool drag)
 #else
 		(void) x;
 #endif /* OSC8_LINK */
-		if (y < sc_height-1 && y == last_click_y)
+		if (y == last_click_y)
 		{
 			cmd_exec();
 			setmark('#', y+1, 0);

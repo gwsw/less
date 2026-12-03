@@ -54,6 +54,8 @@ public POSITION position(int sindex)
 		sindex = (sc_height - 1) / 2;
 		break;
 	}
+	if (sindex < 0 || sindex >= sc_height)
+		return (NULL_POSITION);
 	return (table[sindex]);
 }
 
