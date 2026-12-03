@@ -470,7 +470,7 @@ public LINENUM currline(int where)
 
 	pos = position(where);
 	len = ch_length();
-	while (pos == NULL_POSITION && where >= 0 && where < sc_height)
+	while (pos == NULL_POSITION && where >= 0 && where+1 < sc_height)
 		pos = position(++where);
 	if (pos == NULL_POSITION)
 		pos = len;
