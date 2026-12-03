@@ -608,7 +608,7 @@ STR_TO_TYPE_FUNC(lstrtoul, lstrtoulc, unsigned long)
 #define IPRINT_FUNC(funcname, type, typetoa) \
 static void funcname(type num, int radix) \
 { \
-	char buf[INT_STRLEN_BOUND(num)]; \
+	char buf[INT_STRLEN_BOUND(num)+2]; \
 	typetoa(num, buf, radix); \
 	putstr(buf); \
 }
