@@ -94,6 +94,16 @@
 
 * Fix bug seeking in a pipe (github #862).
 
+* Treat LESS_SHELL_LINES less than 1 as equal to 1.
+
+* Fix possible crash if position of mouse report is off-screen.
+
+* Fix integer overflow if right shift with %W or %Q in prompt.
+
+* Fix buffer overflow printing large negative number.
+
+* Fix divide by zero error on empty file with %Q in prompt.
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710
