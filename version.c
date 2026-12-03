@@ -1143,6 +1143,7 @@ v713  11/19/26  Flush queued tty input on exit; add --no-underline-header;
 v714  11/23/26  Fix handling of various read/write errors; fix broken UTF-8
                 detection; fix SIGTSTP with LESSOPEN; fix cat mode with
                 --modelines.
+v715
 */
 
-char version[] = "714";
+char version[] = "715x";
