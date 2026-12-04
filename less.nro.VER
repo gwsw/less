@@ -3349,8 +3349,8 @@ this variable can be set to the number of lines used by your prompt,
 to ensure that the entire file can be seen when
 .B "\-F"
 is used.
-If not set, or if set to value less than or equal to zero,
-LESS_SHELL_LINES is assumed to be 1.
+If LESS_SHELL_LINES is not set, or is set to value less than 1,
+it is assumed to be 1.
 .IP LESS_SIGUSR1
 If set to a string of one or more
 .B less
