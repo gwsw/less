@@ -1145,7 +1145,8 @@ v714  11/23/26  Fix handling of various read/write errors; fix broken UTF-8
                 --modelines.
 v715            Treat LESS_SHELL_LINES<=0 as 0; fix crash on bad mouse report;
                 fix int overflow with %W or %Q; fix zero divide with %Q;
-                fix buf overflow printing large negative number.
+                fix buf overflow printing large negative number; fix search
+                with overstruck UTF-8 char.
 */
 
 char version[] = "715x";

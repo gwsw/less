@@ -53,7 +53,6 @@ public int * cvt_alloc_chpos(size_t len)
 public void cvt_text(mutable char *odst, constant char *osrc, mutable int *chpos, mutable size_t *lenp, int ops)
 {
 	char *dst;
-	char *edst = odst;
 	constant char *src;
 	constant char *src_end;
 	LWCHAR ch;
@@ -100,13 +99,11 @@ public void cvt_text(mutable char *odst, constant char *osrc, mutable int *chpos
 					chpos[dst_pos++] = (int) src_pos; /*{{type-issue}}*/
 			}
 		}
-		if (dst > edst)
-			edst = dst;
 	}
-	if ((ops & CVT_CRLF) && edst > odst && edst[-1] == '\r')
-		edst--;
-	*edst = '\0';
+	if ((ops & CVT_CRLF) && dst > odst && dst[-1] == '\r')
+		dst--;
+	*dst = '\0';
 	if (lenp != NULL)
-		*lenp = ptr_diff(edst, odst);
+		*lenp = ptr_diff(dst, odst);
 	/* FIXME: why was this here?  if (chpos != NULL) chpos[dst - odst] = src - osrc; */
 }
