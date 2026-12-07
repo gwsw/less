@@ -20,6 +20,8 @@
 #include <sys/stat.h>
 #endif
 
+extern lbool is_tty;
+extern int perma_marks;
 extern int sc_width;
 extern int utf_mode;
 extern int no_hist_dups;
@@ -1613,7 +1615,8 @@ static void addhist_init(void *uparam, struct mlist *ml, constant char *string)
 public void init_cmdhist(void)
 {
 #if CMD_HISTORY
-	read_cmdhist(&addhist_init, NULL, 0, 0);
+	if (is_tty)
+		read_cmdhist(&addhist_init, NULL, 0, 0);
 #endif /* CMD_HISTORY */
 }
 
@@ -1739,7 +1742,7 @@ static lbool histfile_modified(void)
 	if (mlist_shell.modified)
 		return TRUE;
 #endif
-	if (marks_modified)
+	if (is_tty && perma_marks && marks_modified)
 		return TRUE;
 	return FALSE;
 }
