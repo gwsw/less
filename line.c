@@ -1563,15 +1563,50 @@ public void pdone(lbool endline, lbool chopped, lbool forw, lbool full_pad)
 }
 
 /*
- * Return the column number (screen position) of a given file position in its line.
+ * Return the column number (screen position) of a given file position in its line,
+ * or vice versa.
  * linepos = position of first char in line
- * spos = position of char being queried
+ * cp->pos = position of char being queried
+ * cp->col = column number of char being queried
  * saved_pos = position of a known column, or NULL_POSITION if no known column
  * saved_col = column number of a known column, or -1 if no known column
  *
  * This attempts to mimic the logic in pappend() and the store_*() functions.
  * Duplicating this complicated logic is not a good design.
  */
+
+/* Since ch_read_utf8 is called only by col_vs_pos, we can use '\n'
+ * as end-of-line marker since col_vs_pos treats '\n' and ERR the same. */
+#define UTF8_ERR ((LWCHAR)'\n')
+
+/*
+ * Read one complete char (possibly UTF-8).
+ */
+static LWCHAR ch_read_utf8(void)
+{
+	char utf8_buf[MAX_UTF_CHAR_LEN];
+	int utf8_len = 0;
+
+	for (;;)
+	{
+		char ch1;
+		int ich;
+		if (ABORT_SIGS())
+			return UTF8_ERR;
+		ich = ch_forw_get();
+		if (ich < 0) /* includes EOI */
+			return UTF8_ERR;
+		ch1 = (char) ich;
+		if (!utf_mode)
+			return (LWCHAR) (unsigned char) ch1;
+		if (utf8_len >= MAX_UTF_CHAR_LEN) /* invalid UTF-8 sequence */
+			return UTF8_ERR;
+		utf8_buf[utf8_len++] = ch1;
+		if (is_utf8_well_formed(utf8_buf, utf8_len))
+			return get_wchar(utf8_buf);
+	}
+	/*NOTREACHED*/
+}
 
 struct col_pos { int col; POSITION pos; };
 
@@ -1580,22 +1615,20 @@ static void col_vs_pos(POSITION linepos, mutable struct col_pos *cp, POSITION sa
 	int col = (saved_col < 0) ? 0 : saved_col;
 	LWCHAR prev_ch = 0;
 	struct ansi_state *pansi = NULL;
-	char utf8_buf[MAX_UTF_CHAR_LEN];
-	int utf8_len = 0;
 	POSITION chpos;
 
 	if (ch_seek(saved_pos != NULL_POSITION ? saved_pos : linepos))
 		return;
 	for (;;)
 	{
-		int ich;
-		char ch;
+		LWCHAR ch;
 		int cw = 0;
 
+		if (ABORT_SIGS())
+			break;
 		chpos = ch_tell();
-		ich = ch_forw_get();
-		ch = (char) ich;
-		if (ich == EOI || ch == '\n')
+		ch = ch_read_utf8();
+		if (ch == UTF8_ERR) /* includes '\n' and EOI */
 			break;
 		if (pansi != NULL)
 		{
@@ -1623,35 +1656,24 @@ static void col_vs_pos(POSITION linepos, mutable struct col_pos *cp, POSITION sa
 		} else if ((!utf_mode || is_ascii_char(ch)) && control_char(ch))
 		{
 			cw = (int) strlen(prchar(ch));
-		} else if (utf8_len < MAX_UTF_CHAR_LEN)
-		{
-			utf8_buf[utf8_len++] = ch;
-			if (is_utf8_well_formed(utf8_buf, utf8_len))
-			{
-				LWCHAR wch = get_wchar(utf8_buf);
-				int attr = 0; /* {{ ignoring attribute is not correct for magic cookie terminals }} */
-				utf8_len = 0;
-				if (is_omit_char(wch))
-				{
-					if (bs_mode == BS_CONTROL)
-						cw = strlen(utf_mode ? prutfchar(wch) : prchar(wch));
-				} else if (utf_mode && ctldisp != OPT_ON && is_ubin_char(wch))
-					cw = (int) strlen(prutfchar(wch));
-				else
-					cw = pwidth(wch, attr, prev_ch, attr);
-				prev_ch = wch;
-			}
 		} else
 		{
-			utf8_len = 0; /* flush invalid UTF-8 */
+			int attr = 0; /* {{ ignoring attribute is not correct for magic cookie terminals }} */
+			if (is_omit_char(ch))
+			{
+				if (bs_mode == BS_CONTROL)
+					cw = strlen(utf_mode ? prutfchar(ch) : prchar(ch));
+			} else if (utf_mode && ctldisp != OPT_ON && is_ubin_char(ch))
+				cw = (int) strlen(prutfchar(ch));
+			else
+				cw = pwidth(ch, attr, prev_ch, attr);
 		}
-
-		if (cp->pos != NULL_POSITION && chpos == cp->pos) /* found the position we want */
-			break;
-		if (cp->col >= 0 && col >= cp->col && cw > 0) /* found the column we want */
-			break;
 		col += cw;
 		prev_ch = ch;
+		if (cp->pos != NULL_POSITION && chpos == cp->pos) /* found the position we want */
+			break;
+		if (cp->col >= 0 && col > cp->col && cw > 0) /* found the column we want */
+			break;
 	}
 	cp->col = col;
 	cp->pos = chpos;
