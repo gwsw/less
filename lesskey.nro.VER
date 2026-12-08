@@ -505,11 +505,9 @@ the same variable's original definition (with an = line),
 without any intervening definitions of other variables.
 It can append only to a variable defined earlier in the file;
 it cannot append to a variable in the system environment.
-The string is appended literally, without any extra whitespace added,
-so if whitespace is desired,
-it should be appended to the end of the preceding line.
-(It cannot be added to the beginning of the += string because space after
-the equals sign is ignored, as noted above.)
+The string is appended literally, with any whitespace after the += omitted,
+so if whitespace is desired, it should either be represented by "\40",
+or appended to the end of the previous line.
 .
 .PP
 In the string after the = sign, a substring of the form ${NAME}
