@@ -114,7 +114,7 @@ installcheck:
 
 check:
 	${MAKE} LESSTEST=1
-	objdir=$$(pwd); rflags=""; if [ -z "${VERBOSE}" ]; then rflags=-e; fi; cd $(srcdir)/lesstest && ${MAKE} && ./runtest $$rflags -l "$$objdir/less_t@EXEEXT@" lt
+	@objdir=$$(pwd); rflags=""; if [ -z "${VERBOSE}" ]; then rflags=-e; fi; cd $(srcdir)/lesstest && ${MAKE} && echo "Running tests..." && ./runtest $$rflags -l "$$objdir/less_t@EXEEXT@" lt
 
 TAGS:
 	cd ${srcdir} && etags *.c *.h
