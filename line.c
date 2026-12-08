@@ -1575,14 +1575,10 @@ public void pdone(lbool endline, lbool chopped, lbool forw, lbool full_pad)
  * Duplicating this complicated logic is not a good design.
  */
 
-/* Since ch_read_utf8 is called only by col_vs_pos, we can use '\n'
- * as end-of-line marker since col_vs_pos treats '\n' and ERR the same. */
-#define UTF8_ERR ((LWCHAR)'\n')
-
 /*
  * Read one complete char (possibly UTF-8).
  */
-static LWCHAR ch_read_utf8(void)
+static LWCHAR ch_read_utf8(int utf8_err)
 {
 	char utf8_buf[MAX_UTF_CHAR_LEN];
 	int utf8_len = 0;
@@ -1592,15 +1588,15 @@ static LWCHAR ch_read_utf8(void)
 		char ch1;
 		int ich;
 		if (ABORT_SIGS())
-			return UTF8_ERR;
+			return utf8_err;
 		ich = ch_forw_get();
 		if (ich < 0) /* includes EOI */
-			return UTF8_ERR;
+			return utf8_err;
 		ch1 = (char) ich;
 		if (!utf_mode)
 			return (LWCHAR) (unsigned char) ch1;
 		if (utf8_len >= MAX_UTF_CHAR_LEN) /* invalid UTF-8 sequence */
-			return UTF8_ERR;
+			return utf8_err;
 		utf8_buf[utf8_len++] = ch1;
 		if (is_utf8_well_formed(utf8_buf, utf8_len))
 			return get_wchar(utf8_buf);
@@ -1627,8 +1623,8 @@ static void col_vs_pos(POSITION linepos, mutable struct col_pos *cp, POSITION sa
 		if (ABORT_SIGS())
 			break;
 		chpos = ch_tell();
-		ch = ch_read_utf8();
-		if (ch == UTF8_ERR) /* includes '\n' and EOI */
+		ch = ch_read_utf8('\n');
+		if (ch == '\n') /* includes EOI and other errs */
 			break;
 		if (pansi != NULL)
 		{
