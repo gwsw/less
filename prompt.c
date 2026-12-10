@@ -322,10 +322,10 @@ static void protochar(char c, int where)
 		else
 		{
 			linenum = find_linenum(len - 1);
-			if (linenum <= 0)
-				ap_quest();
-			else 
+			if (linenum > 0 && sc_height > header_lines + 1)
 				ap_linenum(PAGE_NUM(linenum));
+			else
+				ap_quest();
 		}
 		break;
 #if EDITOR
