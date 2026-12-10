@@ -114,6 +114,8 @@
 
 * Fix dropped .lesskey file when LESSSKEY_CONTENT uses ${...}.
 
+* Fix invalid shift state using ESC-RIGHTARROW.
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710

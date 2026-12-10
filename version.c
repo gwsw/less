@@ -1148,7 +1148,8 @@ v715            Treat LESS_SHELL_LINES<=0 as 0; fix crash on bad mouse report;
                 fix buf overflow printing large negative number; fix search
                 with overstruck UTF-8 char; fix click on OSC8 links with double-
                 width chars; fix divide by zero using %D; fix dropped .lesskey
-                file when LESSSKEY_CONTENT uses ${...}.
+                file when LESSSKEY_CONTENT uses ${...}; fix negative shift
+                using ESC-RIGHTARROW.
 */
 
 char version[] = "715x";

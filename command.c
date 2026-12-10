@@ -2494,7 +2494,12 @@ public void commands(void)
 			{
 				int ll = longest_line_width();
 				if (hshift + sc_width + (int) number > ll)
-					number = ll - hshift - sc_width;
+				{
+					if (ll < hshift + sc_width)
+						number = 0;
+					else
+						number = ll - hshift - sc_width;
+				}
 			}
 			hshift += (int) number;
 			screen_trashed();
