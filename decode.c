@@ -1210,6 +1210,7 @@ public constant char * lgetenv_ext(constant char *var, unsigned char *env_buf, s
 	constant char *r;
 	size_t e;
 	size_t env_end = 0;
+	lbool added;
 
 	for (e = 0;;)
 	{
@@ -1228,9 +1229,10 @@ public constant char * lgetenv_ext(constant char *var, unsigned char *env_buf, s
 		env_end = e;
 	}
 	/* Temporarily add env_buf to var_tables, do the lookup, then remove it. */
-	add_cmd_table(&list_var_tables, env_buf, env_end);
+	added = (env_end > 0 && add_cmd_table(&list_var_tables, env_buf, env_end) == 0);
 	r = lgetenv(var);
-	pop_cmd_table(&list_var_tables);
+	if (added)
+		pop_cmd_table(&list_var_tables);
 	return r;
 }
 

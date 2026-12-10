@@ -110,6 +110,10 @@
 * Fix mouse clicks on OSC 8 links when double-width chars are present
   (github #865 and github #866).
 
+* Fix divide by zero on small screen using %D in prompt.
+
+* Fix dropped .lesskey file when LESSSKEY_CONTENT uses ${...}.
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710
