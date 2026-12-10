@@ -120,6 +120,8 @@
 
 * Fix search if match is at end of a long line.
 
+* Fix bugs related to searching in a long line.
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710
