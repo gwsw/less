@@ -118,6 +118,8 @@
 
 * Fix bad search with -n and --no-search-header-lines.
 
+* Fix search if match is at end of a long line.
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710

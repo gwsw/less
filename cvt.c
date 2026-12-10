@@ -100,10 +100,17 @@ public void cvt_text(mutable char *odst, constant char *osrc, mutable int *chpos
 			}
 		}
 	}
+	/*
+	 * Map the end of the converted text to the end of the source,
+	 * so that chpos[len] is valid (e.g. for a match ending at end of line).
+	 * If a trailing CR is removed below, chpos[len] is then the CR's
+	 * own source offset, which was recorded when the CR was copied.
+	 */
+	if (chpos != NULL)
+		chpos[ptr_diff(dst, odst)] = (int) ptr_diff(src, osrc); /*{{type-issue}}*/
 	if ((ops & CVT_CRLF) && dst > odst && dst[-1] == '\r')
 		dst--;
 	*dst = '\0';
 	if (lenp != NULL)
 		*lenp = ptr_diff(dst, odst);
-	/* FIXME: why was this here?  if (chpos != NULL) chpos[dst - odst] = src - osrc; */
 }

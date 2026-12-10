@@ -1150,7 +1150,7 @@ v715            Treat LESS_SHELL_LINES<=0 as 0; fix crash on bad mouse report;
                 width chars; fix divide by zero using %D; fix dropped .lesskey
                 file when LESSSKEY_CONTENT uses ${...}; fix negative shift
                 using ESC-RIGHTARROW; fix search with --no-search-header-lines
-                and -n.
+                and -n; fix search if match is at end of long line.
 */
 
 char version[] = "715x";
