@@ -1543,12 +1543,9 @@ static int search_range(POSITION pos, POSITION endpos, int search_type, int matc
 	size_t swidth = (size_t) (sc_width - line_pfx_width()); /*{{type-issue}}*/
 	size_t sheight = (size_t) (sc_height - sindex_from_sline(jump_sline));
 
+	if (nosearch_header_lines && pos_in_header(pos))
+		pos = header_end_pos;
 	linenum = find_linenum(pos);
-	if (nosearch_header_lines && linenum <= header_lines)
-	{
-		linenum = header_lines + 1;
-		pos = find_pos(linenum);
-	}
 	if (pos == NULL_POSITION)
 		return (-1);
 	oldpos = pos;
@@ -1663,6 +1660,8 @@ static int search_range(POSITION pos, POSITION endpos, int search_type, int matc
 		if (is_filtered(linepos))
 			continue;
 #endif
+		if (nosearch_header_lines && pos_in_header(linepos))
+			continue;
 		if (nosearch_header_cols)
 			skip_bytes = skip_columns(header_cols, &line, &line_len);
 #if OSC8_LINK

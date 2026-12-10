@@ -116,6 +116,8 @@
 
 * Fix invalid shift state using ESC-RIGHTARROW.
 
+* Fix bad search with -n and --no-search-header-lines.
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710
