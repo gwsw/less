@@ -120,6 +120,16 @@
 
 * Fix bugs related to searching in a long line.
 
+* Fix missing search mark in status column when scrolling backwards.
+
+* Fix case where terminal deinit can be sent without previous init.
+
+* Fix file leak (opening new file without closing old file).
+
+* Fix case where LESSOPEN script can be run more than once on same file.
+
+* Fix missing color changes when fg and bg are same color.
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710

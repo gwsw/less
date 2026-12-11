@@ -1150,7 +1150,10 @@ v715            Treat LESS_SHELL_LINES<=0 as 0; fix crash on bad mouse report;
                 width chars; fix divide by zero using %D; fix dropped .lesskey
                 file when LESSSKEY_CONTENT uses ${...}; fix negative shift
                 using ESC-RIGHTARROW; fix search with --no-search-header-lines
-                and -n; fix bugs searching for offscreen pattern in long line.
+                and -n; fix bugs searching for offscreen pattern in long line;
+                fix missing search mark in status column when scrolling back;
+                fix terminal deinit without init; fix file leak; fix running
+                LESSOPEN script more than once; fix missing color changes.
 */
 
 char version[] = "715x";
