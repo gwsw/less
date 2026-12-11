@@ -289,6 +289,7 @@ static int above_mem, below_mem;        /* Memory retained above/below screen */
 /* term_init has been called; terminal is ready for use by less */
 static lbool term_init_done = FALSE;
 public lbool term_init_ever = FALSE;
+static lbool full_init_done = FALSE; /* term_init sent the full init sequences */
 public lbool in_raw_mode = FALSE;
 
 public int auto_wrap;           /* Terminal does \r\n when write past margin */
@@ -2106,9 +2107,10 @@ public void term_init(void)
 	if (term_init_done)
 		return;
 	term_init_done = term_init_ever = TRUE;
+	full_init_done = !(quit_if_one_screen && one_screen);
 	clear_bot_if_needed();
 #if !MSDOS_COMPILER
-	if (!(quit_if_one_screen && one_screen))
+	if (full_init_done)
 	{
 		if (!no_init)
 		{
@@ -2146,7 +2148,7 @@ public void term_init(void)
 		line_left();
 #else
 #if MSDOS_COMPILER==WIN32C
-	if (!(quit_if_one_screen && one_screen))
+	if (full_init_done)
 	{
 		if (!no_init)
 		{
@@ -2172,7 +2174,7 @@ public void term_deinit(void)
 	if (!term_init_done)
 		return;
 #if !MSDOS_COMPILER
-	if (!(quit_if_one_screen && one_screen))
+	if (full_init_done)
 	{
 		if (emouse != 0)
 			deinit_mouse();
@@ -2198,7 +2200,7 @@ public void term_deinit(void)
 	SETCOLORS(sy_fg_color, sy_bg_color);
 #if MSDOS_COMPILER==WIN32C
 	win32_deinit_vt_term();
-	if (!(quit_if_one_screen && one_screen))
+	if (full_init_done)
 	{
 		if (emouse != 0)
 			deinit_mouse();
