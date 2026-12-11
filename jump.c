@@ -160,7 +160,7 @@ public void jump_percent(int percent, long fraction)
 	}
 	pos = percent_pos(len, percent, fraction);
 	if (pos >= len)
-		pos = len-1;
+		pos = (len == 0) ? 0 : len-1;
 
 	jump_line_loc(pos, jump_sline);
 }
