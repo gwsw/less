@@ -1577,31 +1577,70 @@ public void pdone(lbool endline, lbool chopped, lbool forw, lbool full_pad)
 
 /*
  * Read one complete char (possibly UTF-8).
+ * This must handle errors the same way pappend() does: malformed UTF-8
+ * sequences are displayed with prchar(). In that case set *raw_width to
+ * the width of the prchar strings and return the last character.
  */
-static LWCHAR ch_read_utf8(int utf8_err)
+static LWCHAR ch_read_utf8(int utf8_err, int *raw_width)
 {
 	char utf8_buf[MAX_UTF_CHAR_LEN];
-	int utf8_len = 0;
+	int utf8_len;
+	int need;
+	int ich;
+	int i;
+	LWCHAR last_ch = '\0';
 
-	for (;;)
+	*raw_width = 0;
+	if (ABORT_SIGS())
+		return utf8_err;
+	ich = ch_forw_get();
+	if (ich < 0) /* includes EOI */
+		return utf8_err;
+	utf8_buf[0] = (char) ich;
+	utf8_len = 1;
+	if (!utf_mode || IS_ASCII_OCTET(ich))
+		return (LWCHAR) (unsigned char) ich;
+	if (IS_UTF8_LEAD(ich))
 	{
-		char ch1;
-		int ich;
-		if (ABORT_SIGS())
-			return utf8_err;
-		ich = ch_forw_get();
-		if (ich < 0) /* includes EOI */
-			return utf8_err;
-		ch1 = (char) ich;
-		if (!utf_mode)
-			return (LWCHAR) (unsigned char) ch1;
-		if (utf8_len >= MAX_UTF_CHAR_LEN) /* invalid UTF-8 sequence */
-			return utf8_err;
-		utf8_buf[utf8_len++] = ch1;
-		if (is_utf8_well_formed(utf8_buf, utf8_len))
-			return get_wchar(utf8_buf);
+		/*
+		 * pappend_b always reads at least one byte after a lead byte,
+		 * even if utf_len returns 1 (for 5- and 6-byte lead bytes).
+		 */
+		need = utf_len((char) ich);
+		if (need < 2)
+			need = 2;
+		for (;;)
+		{
+			if (ABORT_SIGS())
+				return utf8_err;
+			ich = ch_forw_get();
+			if (ich < 0) /* EOI: truncated sequence */
+				break;
+			if (!IS_UTF8_TRAIL(ich))
+			{
+				/* Truncated sequence; unread the byte that ended it. */
+				(void) ch_back_get();
+				break;
+			}
+			utf8_buf[utf8_len++] = (char) ich;
+			if (utf8_len >= need)
+			{
+				if (is_utf8_well_formed(utf8_buf, utf8_len))
+					return get_wchar(utf8_buf);
+				break; /* complete, but not shortest form */
+			}
+		}
 	}
-	/*NOTREACHED*/
+	/* Invalid lead byte, stray trail byte, or invalid sequence. */
+	for (i = 0; i < utf8_len; i++)
+	{
+		constant char *bin = prchar((LWCHAR) (unsigned char) utf8_buf[i]);
+		int binlen = (int) strlen(bin);
+		*raw_width += binlen;
+		if (i == utf8_len-1 && binlen > 0)
+			last_ch = (LWCHAR) (unsigned char) bin[binlen-1];
+	}
+	return last_ch;
 }
 
 struct col_pos { int col; POSITION pos; };
@@ -1619,14 +1658,22 @@ static void col_vs_pos(POSITION linepos, mutable struct col_pos *cp, POSITION sa
 	{
 		LWCHAR ch;
 		int cw = 0;
+		int raw_width;
 
 		if (ABORT_SIGS())
 			break;
 		chpos = ch_tell();
-		ch = ch_read_utf8('\n');
-		if (ch == '\n') /* includes EOI and other errs */
+		ch = ch_read_utf8('\n', &raw_width);
+		if (raw_width > 0)
+		{
+			/*
+			 * Invalid UTF-8: pappend_b stores it in binary form,
+			 * bypassing ANSI processing. ch is the last char stored.
+			 */
+			cw = raw_width;
+		} else if (ch == '\n') /* includes EOI and other errs */
 			break;
-		if (pansi != NULL)
+		else if (pansi != NULL)
 		{
 			if (ansi_step(pansi, ch) != ANSI_MID)
 			{
@@ -1666,7 +1713,7 @@ static void col_vs_pos(POSITION linepos, mutable struct col_pos *cp, POSITION sa
 		}
 		col += cw;
 		prev_ch = ch;
-		if (cp->pos != NULL_POSITION && chpos == cp->pos) /* found the position we want */
+		if (cp->pos != NULL_POSITION && chpos <= cp->pos && cp->pos < ch_tell()) /* found the position we want */
 			break;
 		if (cp->col >= 0 && col > cp->col && cw > 0) /* found the column we want */
 			break;
