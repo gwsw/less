@@ -762,27 +762,6 @@ public int edit_list(char *filelist)
 }
 
 /*
- * Edit the first file in the command line (ifile) list.
- */
-public int edit_first(void)
-{
-	if (nifile() == 0)
-		return (edit_stdin());
-	curr_ifile = NULL_IFILE;
-	return (edit_next(1));
-}
-
-/*
- * Edit the last file in the command line (ifile) list.
- */
-public int edit_last(void)
-{
-	curr_ifile = NULL_IFILE;
-	return (edit_prev(1));
-}
-
-
-/*
  * Edit the n-th next or previous file in the command line (ifile) list.
  */
 static int edit_istep(IFILE h, int n, int dir)
@@ -841,6 +820,24 @@ static int edit_iprev(IFILE h, int n)
 public int edit_prev(int n)
 {
 	return edit_istep(curr_ifile, n, -1);
+}
+
+/*
+ * Edit the first file in the command line (ifile) list.
+ */
+public int edit_first(void)
+{
+	if (nifile() == 0)
+		return (edit_stdin());
+	return (edit_inext(NULL_IFILE, 1));
+}
+
+/*
+ * Edit the last file in the command line (ifile) list.
+ */
+public int edit_last(void)
+{
+	return (edit_iprev(NULL_IFILE, 1));
 }
 
 /*
