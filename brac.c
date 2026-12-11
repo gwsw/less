@@ -23,12 +23,14 @@
  * The characters which serve as "open bracket" and 
  * "close bracket" are given.
  */
-public void match_brac(char obrac, char cbrac, lbool forwdir, int n)
+public void match_brac(char obrac_ch, char cbrac_ch, lbool forwdir, int n)
 {
 	int c;
 	int nest;
 	POSITION pos;
 	int (*chget)(void);
+	int obrac = (unsigned char) obrac_ch;
+	int cbrac = (unsigned char) cbrac_ch;
 
 	extern int ch_forw_get(), ch_back_get();
 

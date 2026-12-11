@@ -1466,6 +1466,8 @@ static osc8_match osc8_search_line1(int search_type, POSITION linepos, POSITION 
 	osc8_text_end     = spos + ptr_diff(op2.osc8_start,   line);
 
 	/* Save URI for message in prompt(). */
+	if (osc8_uri != NULL)
+		free(osc8_uri);
 	osc8_uri = saven(op1.uri_start, ptr_diff(op1.uri_end, op1.uri_start));
 	return OSC8_MATCH;
 }

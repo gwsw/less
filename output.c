@@ -559,7 +559,7 @@ void funcname(type num, char *buf, int radix) \
 	int neg = (num < 0); \
 	char tbuf[INT_STRLEN_BOUND(num)+2]; \
 	char *s = tbuf + sizeof(tbuf); \
-	if (neg) num = -num; \
+	if (neg) num = -num; /* {{ INT_MIN may overflow }} */ \
 	*--s = '\0'; \
 	do { \
 		*--s = "0123456789ABCDEF"[num % radix]; \

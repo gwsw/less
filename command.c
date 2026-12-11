@@ -200,7 +200,7 @@ static void mca_search1(void)
 			static size_t buflen;
 			if (buf == NULL)
 			{
-				buflen = INT_STRLEN_BOUND(int)+strlen(LM(Sub_X)+1);
+				buflen = INT_STRLEN_BOUND(int)+strlen(LM(Sub_X))+1;
 				buf = ecalloc(buflen, sizeof(char));
 			}
 			SNPRINTF1(buf, buflen, LM(Sub_X), i);
