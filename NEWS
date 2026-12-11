@@ -118,8 +118,6 @@
 
 * Fix bad search with -n and --no-search-header-lines.
 
-* Fix search if match is at end of a long line.
-
 * Fix bugs related to searching in a long line.
 
 ======================================================================
