@@ -280,7 +280,10 @@ static constant char
  * attrmode is the user-defined mode, which may include AT_COLOR values,
  * and the mapping of the AT_COLOR value may include the 4 attribute bits. */
 static int attrbits = 0;
-static int attrcolor = -1;
+/* Last color sequence sent for fg or bg; fmt is NULL if none since reset. */
+struct attr_slot { constant char *fmt; int color; };
+static struct attr_slot attr_fg = { NULL, 0 };
+static struct attr_slot attr_bg = { NULL, 0 };
 static int termcap_debug;
 static int no_alt_screen;               /* sc_init does not switch to alt screen */
 static int above_mem, below_mem;        /* Memory retained above/below screen */
@@ -1718,6 +1721,7 @@ static void get_term_info(void)
 		t2 = "";
 	else
 	{
+		/* {{ FIXME: can overflow sbuf }} */
 		strcpy(sp, ltgoto(sc_move, 0, 0));
 		t2 = sp;
 		sp += strlen(sp) + 1;
@@ -2983,14 +2987,27 @@ static int sgr_color(int color)
 	}
 }
 
-static void tput_fmt(constant char *fmt, int color, int (*f_putc)(int))
+/*
+ * Send a color sequence, unless it was the last one sent for this slot.
+ * slot is attr_fg or attr_bg, or NULL to send a reset (which clears both).
+ */
+static void tput_fmt(constant char *fmt, int color, struct attr_slot *slot, int (*f_putc)(int))
 {
 	char buf[INT_STRLEN_BOUND(int)+16];
-	if (color == attrcolor)
-		return;
+	if (slot == NULL)
+	{
+		if (attr_fg.fmt == NULL && attr_bg.fmt == NULL)
+			return;
+		attr_fg.fmt = attr_bg.fmt = NULL;
+	} else
+	{
+		if (slot->fmt == fmt && slot->color == color)
+			return;
+		slot->fmt = fmt;
+		slot->color = color;
+	}
 	SNPRINTF1(buf, sizeof(buf), fmt, color);
 	ltputs(buf, 1, f_putc);
-	attrcolor = color;
 }
 
 static void tput_char_cattr(CHAR_ATTR cattr, int (*f_putc)(int))
@@ -3026,23 +3043,23 @@ static void tput_color(constant char *str, int (*f_putc)(int))
 	if (str != NULL && strcmp(str, "*") == 0)
 	{
 		/* Special case: reset to normal */
-		tput_fmt(ESCS"[m", -1, f_putc);
+		tput_fmt(ESCS"[m", -1, NULL, f_putc);
 		return;
 	}
 	switch (parse_color(str, &fg, &bg, &cattr))
 	{
 	case CT_4BIT:
 		if (fg >= 0)
-			tput_fmt(ESCS"[%dm", sgr_color(fg), f_putc);
+			tput_fmt(ESCS"[%dm", sgr_color(fg), &attr_fg, f_putc);
 		if (bg >= 0)
-			tput_fmt(ESCS"[%dm", sgr_color(bg)+10, f_putc);
+			tput_fmt(ESCS"[%dm", sgr_color(bg)+10, &attr_bg, f_putc);
 		tput_char_cattr(cattr, f_putc);
 		break;
 	case CT_6BIT:
 		if (fg >= 0)
-			tput_fmt(ESCS"[38;5;%dm", fg, f_putc);
+			tput_fmt(ESCS"[38;5;%dm", fg, &attr_fg, f_putc);
 		if (bg >= 0)
-			tput_fmt(ESCS"[48;5;%dm", bg, f_putc);
+			tput_fmt(ESCS"[48;5;%dm", bg, &attr_bg, f_putc);
 		tput_char_cattr(cattr, f_putc);
 		break;
 	default:
