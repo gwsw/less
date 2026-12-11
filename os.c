@@ -149,7 +149,7 @@ static int check_poll(int fd, int tty)
 		if (poller[1].revents & POLLIN) 
 		{
 			int ch = getchr();
-			if (ch < 0 || ch == intr_char)
+			if (ch < 0 || ch == (unsigned char) intr_char)
 				/* Break out of "waiting for data". */
 				return (READ_INTR);
 			ungetcc_back((char) ch);
@@ -310,7 +310,7 @@ start:
 		char c;
 		if (win32_kbhit2(&c))
 		{
-			if (c == CONTROL('C') || c == intr_char)
+			if (c == CONTROL('C') || c == (unsigned char) intr_char)
 			{
 				sigs |= S_SWINTERRUPT;
 				reading = FALSE;
