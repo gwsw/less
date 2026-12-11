@@ -340,7 +340,7 @@ static int ch_get(void)
 			if (!read_again)
 			{
 				ch_fsize = pos;
-				if (ch_flags & CH_POPENED)
+				if ((ch_flags & (CH_POPENED|CH_KEEPOPEN)) == CH_POPENED)
 				{
 					/*
 					 * ch_file is a pipe from a LESSOPEN child program.
