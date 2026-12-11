@@ -603,7 +603,7 @@ get_back_line:
 		goto get_back_line;
 	}
 	if (status_col)
-		init_status_col(base_pos, line_position(), edisp_pos, new_pos);
+		init_status_col(base_pos, line_position(), edisp_pos, chopped ? curr_pos : new_pos);
 #endif
 	if (p_linepos != NULL)
 		*p_linepos = curr_pos;
