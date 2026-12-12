@@ -37,6 +37,7 @@ No_bracket_in_bottom_line No bracket in bottom line
 No_matching_bracket No matching bracket
 invalid_hex_number_in_LESSUTFCHARDEF invalid hex number(s) in LESSUTFCHARDEF
 missing_colon_in_LESSUTFCHARDEF missing colon in LESSUTFCHARDEF
+invalid_number_in_LESSANSIOSCALLOW invalid number in LESSANSIOSCALLOW
 invalid_chardef invalid chardef
 chardef_longer_than_256 chardef longer than 256
 invalid_charset_name invalid charset name

@@ -179,21 +179,43 @@ public void init_line(void)
 	if (!isnullenv(s))
 	{
 		struct xbuffer xbuf;
+		lbool bad = FALSE;
 		xbuf_init(&xbuf);
 		for (;;)
 		{
 			long num;
+			constant char *es;
+			lbool ok;
 			s = skipspc(s);
 			if (*s == '\0')
 				break;
-			num = lstrtoulc(s, &s, 10);
-			s = skipspc(s);
+			if (*s == ',')
+			{
+				/* Ignore empty entry. */
+				++s;
+				continue;
+			}
+			num = (long) lstrtoulc(s, &es, 10);
+			/* Entry must be a number (that didn't overflow), then a comma or end of string. */
+			ok = (es != s && num != -1);
+			s = skipspc(es);
+			if (*s != ',' && *s != '\0')
+				ok = FALSE;
+			/* Skip to the next entry. */
+			while (*s != '\0' && *s != ',')
+				++s;
 			if (*s == ',')
 				++s;
-			xbuf_add_data(&xbuf, &num, sizeof(num));
-			++osc_ansi_allow_count;
+			if (ok)
+			{
+				xbuf_add_data(&xbuf, &num, sizeof(num));
+				++osc_ansi_allow_count;
+			} else
+				bad = TRUE;
 		}
 		osc_ansi_allow = (long *) xbuf.data;
+		if (bad)
+			error(LM(invalid_number_in_LESSANSIOSCALLOW), NULL_PARG);
 	}
 
 	linebuf.buf = (char *) ecalloc(LINEBUF_SIZE, sizeof(char));
