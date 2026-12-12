@@ -591,6 +591,7 @@ typedef enum {
 #define S_STOP          (1<<2)
 #define S_WINCH         (1<<3)
 #define S_TIMER         (1<<4)
+#define S_USR1          (1<<5)
 #define ABORT_SIGS()    (sigs & (S_INTERRUPT|S_SWINTERRUPT|S_STOP))
 
 #ifdef EXIT_SUCCESS

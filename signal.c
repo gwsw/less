@@ -155,14 +155,14 @@ static void sigusr(constant char *var)
 	if (isnullenv(cmd))
 		return;
 	ungetsc(cmd);
-	intio();
 }
 
 static RETSIGTYPE sigusr1(int type)
 {
 	(void) type;
 	LSIGNAL(SIGUSR1, sigusr1);
-	sigusr("LESS_SIGUSR1");
+	sigs |= S_USR1;
+	intio();
 }
 #endif
 
@@ -312,4 +312,9 @@ public void psignals(void)
 		win32_getch_clear();
 #endif
 	}
+#ifdef SIGUSR1
+	/* Do this after S_INTERRUPT so getcc_clear doesn't discard the commands. */
+	if (tsignals & S_USR1)
+		sigusr("LESS_SIGUSR1");
+#endif
 }
