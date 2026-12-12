@@ -438,7 +438,7 @@ static void protochar(char c, int where)
 	case 'x': /* Name of next file */
 		h = next_ifile(curr_ifile);
 		if (h != NULL_IFILE)
-			ap_str(get_filename(h));
+			ap_estr(get_filename(h), TRUE);
 		else
 			ap_quest();
 		break;
