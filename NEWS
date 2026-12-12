@@ -136,6 +136,29 @@
 
 * Don't allocate memory from the SIGUSR1 signal handler.
 
+* Fix hang with ESC-} and --status-line (github #870).
+
+* Fix corrupted display if file contains malformed escape sequence
+  (github #871).
+
+* Fix corrupted display when right-shift colored text with overstrike
+  (github #872).
+
+* Fix bad OSC 8 link when link containing multibyte chars is shifted
+  partially offscreen (github #873).
+
+* Fix bad OSC 8 underlining with malformed OSC 8 escape sequence
+  (github #874).
+
+* Fix hang if LESSANSIOSCALLOW contains non-numeric chars (github #875).
+
+* Fix filtering with --no-search-header-columns if header column
+  contains a TAB char (github #876).
+
+* Fix a couple of bugs in ^S searching (github #877).
+
+* Fix searching with more than 5 parentheses on PCRE1 (github #878).
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710

@@ -1155,7 +1155,14 @@ v715            Treat LESS_SHELL_LINES<=0 as 0; fix crash on bad mouse report;
                 fix terminal deinit without init; fix file leak; fix running
                 LESSOPEN script more than once; fix missing color changes;
                 fix use-after-free saving file marks; fix use-after-free in
-                SIGINT; don't alloc memory from signal handler.
+                SIGINT; don't alloc memory from signal handler; fix hang with
+                ESC-} and --status-line; fix bad display with malformed escape
+                sequence; fix bad display when shift colored text with
+                overstrike; fix bad OSC 8 link with shifted multibyte chars;
+                fix OSC8 underlining with malformed escape sequence; fix hang
+                with bad chars in LESSANSIOSCALLOW; fix filtering with
+                --no-search-header-columns if TAB in header column; fix bugs
+                in ^S searching; fix searching with more than 5 parentheses.
 */
 
 char version[] = "715x";
