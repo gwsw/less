@@ -486,12 +486,21 @@ public void save_marks(FILE *fout, constant char *hdr)
 
 	if (perma_marks)
 	{
-		/* Copy active marks to file_marks. */
+		/*
+		 * Copy active marks to file_marks.
+		 * Store the filename rather than the ifile, because the ifile may
+		 * be deleted (by del_ifile) before file_marks is used.
+		 */
 		for (i = 0;  i < NMARKS;  i++)
 		{
 			struct mark *m = &marks[i];
-			if (mark_is_set(m))
-				cmarkf(&file_marks[i], m->m_ifile, m->m_scrpos.pos, m->m_scrpos.ln, m->m_filename);
+			constant char *filename;
+			if (!mark_is_set(m))
+				continue;
+			filename = m->m_filename;
+			if (filename == NULL)
+				filename = get_real_filename(m->m_ifile);
+			cmarkf(&file_marks[i], NULL_IFILE, m->m_scrpos.pos, m->m_scrpos.ln, filename);
 		}
 	}
 
@@ -511,8 +520,8 @@ public void save_marks(FILE *fout, constant char *hdr)
 		postoa(m->m_scrpos.pos, pos_str, 10);
 		filename = m->m_filename;
 		if (filename == NULL)
-			filename = get_real_filename(m->m_ifile);
-		if (strcmp(filename, "-") != 0)
+			continue;
+		if (strcmp(filename, "-") != 0 && strcmp(filename, FAKE_HELPFILE) != 0)
 			fprintf(fout, "m %c %d %s %s\n",
 				mark_letter(i), m->m_scrpos.ln, pos_str, filename);
 	}
