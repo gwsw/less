@@ -2038,11 +2038,13 @@ public int longest_line_width(void)
 	int save_width = sc_width;
 	int save_cshift = cshift;
 	int save_hshift = hshift;
+	int save_status_line = status_line;
 	int sindex;
 	int longest = 0;
 
 	sc_width = INT_MAX; /* so forw_line() won't chop */
 	hshift = cshift = 0; /* so sc_width+cshift doesn't overflow */
+	status_line = 0; /* so pdone doesn't pad line to sc_width (INT_MAX) */
 	for (sindex = TOP; sindex < sc_height-1; sindex++)
 		if ((pos = position(sindex)) != NULL_POSITION)
 			break;
@@ -2055,6 +2057,7 @@ public int longest_line_width(void)
 	sc_width = save_width;
 	hshift = save_hshift;
 	cshift = save_cshift;
+	status_line = save_status_line;
 	return longest;
 }
 
