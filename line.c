@@ -151,6 +151,7 @@ struct ansi_state {
 	osc8_state ostate; /* State while processing OSC8 sequence */
 	unsigned int otype; /* OSC type number */
 	unsigned int escs_in_seq; /* Number of ESCs stored in the line buffer */
+	lbool in_osc8_link_before; /* Value of in_osc8_link before the sequence */
 };
 
 /*
@@ -1225,6 +1226,8 @@ static void remove_ansi(void)
 	size_t *end = (cshift < hshift) ? &shifted_ansi.end : &linebuf.end;
 	constant char *p = start + *end;
 	LWCHAR bch;
+	/* The removed sequence may have changed in_osc8_link; undo that. */
+	in_osc8_link = line_ansi->in_osc8_link_before;
 	if (line_ansi->escs_in_seq == 0)
 	{
 		/* Nothing of the sequence was stored. */
@@ -1327,7 +1330,10 @@ static int do_append(LWCHAR ch, constant char *rep, POSITION pos)
 	{
 		line_ansi = ansi_start(ch);
 		if (line_ansi != NULL)
+		{
 			ansi_in_line = TRUE;
+			line_ansi->in_osc8_link_before = in_osc8_link;
+		}
 	}
 
 	overstrike = 0;
