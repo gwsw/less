@@ -227,6 +227,7 @@ typedef off_t           LINENUM;
 #define MAX_STATUSCOL_WIDTH 4   /* Max width of the status column */
 #define MAX_UTF_CHAR_LEN    6   /* Max bytes in one UTF-8 char */
 #define MAX_PRCHAR_LEN      31  /* Max chars in prchar() result */
+#define MAX_HSHIFT          (INT_MAX/2) /* Max horizontal shift; room for hshift+sc_width */
 
 #define NULL_POSITION   ((POSITION)(-1))
 

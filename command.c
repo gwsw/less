@@ -1254,6 +1254,16 @@ public char peekcc(void)
 }
 
 /*
+ * Shift the view right by n columns, but not beyond MAX_HSHIFT.
+ */
+static void shift_right(LINENUM n)
+{
+	if (n > MAX_HSHIFT - hshift)
+		n = (hshift < MAX_HSHIFT) ? MAX_HSHIFT - hshift : 0;
+	hshift += (int) n;
+}
+
+/*
  * Search for a pattern, possibly in multiple files.
  * If SRCH_FIRST_FILE is set, begin searching at the first file.
  * If SRCH_PAST_EOF is set, continue the search thru multiple files.
@@ -1769,7 +1779,7 @@ public void commands(void)
 			 */
 			cmd_exec();
 			pos_rehead(FALSE);
-			hshift += wheel_lines;
+			shift_right(wheel_lines);
 			screen_trashed();
 			break;
 
@@ -2469,8 +2479,11 @@ public void commands(void)
 			 * Shift view left.
 			 */
 			if (number > 0)
+			{
+				if (number > MAX_HSHIFT)
+					number = MAX_HSHIFT;
 				shift_count = (int) number;
-			else
+			} else
 				number = (shift_count > 0) ? shift_count : sc_width / 2;
 			if (number > hshift)
 				number = hshift;
@@ -2486,22 +2499,21 @@ public void commands(void)
 			 * Shift view right.
 			 */
 			if (number > 0)
+			{
+				if (number > MAX_HSHIFT)
+					number = MAX_HSHIFT;
 				shift_count = (int) number;
-			else
+			} else
 				number = (shift_count > 0) ? shift_count : sc_width / 2;
 			pos_rehead(FALSE);
 			if (action == A_RSHIFT_LIMIT)
 			{
-				int ll = longest_line_width();
-				if (hshift + sc_width + (int) number > ll)
-				{
-					if (ll < hshift + sc_width)
-						number = 0;
-					else
-						number = ll - hshift - sc_width;
-				}
+				/* Don't shift past the end of the longest line. */
+				int room = longest_line_width() - hshift - sc_width;
+				if (number > room)
+					number = (room < 0) ? 0 : room;
 			}
-			hshift += (int) number;
+			shift_right(number);
 			screen_trashed();
 			cmd_exec();
 			break;
