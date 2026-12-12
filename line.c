@@ -150,7 +150,7 @@ static struct color_map color_map[] = {
 struct ansi_state {
 	osc8_state ostate; /* State while processing OSC8 sequence */
 	unsigned int otype; /* OSC type number */
-	unsigned int escs_in_seq;
+	unsigned int escs_in_seq; /* Number of ESCs stored in the line buffer */
 };
 
 /*
@@ -786,7 +786,6 @@ static ansi_state ansi_step2(struct ansi_state *pansi, LWCHAR ch, lbool content)
 			return osc_return(pansi, OSC_END, valid_osc_type(pansi->otype, content) ? ANSI_END : ANSI_ERR);
 		if (IS_CSI_START(ch))
 		{
-			pansi->escs_in_seq++;
 			return osc_return(pansi,
 					pansi->ostate == OSC8_URI ? OSC8_URI_CSI : OSC_STRING_CSI, ANSI_MID);
 		}
@@ -1218,9 +1217,18 @@ static void remove_ansi(void)
 	size_t *end = (cshift < hshift) ? &shifted_ansi.end : &linebuf.end;
 	constant char *p = start + *end;
 	LWCHAR bch;
+	if (line_ansi->escs_in_seq == 0)
+	{
+		/* Nothing of the sequence was stored. */
+		xbuf_reset(&last_ansi);
+		return;
+	}
+	/* Back up to the first ESC of the sequence (the escs_in_seq'th ESC from the end). */
 	do {
 		bch = step_charc(&p, -1, start);
-	} while (p > start && (!IS_CSI_START(bch) || line_ansi->escs_in_seq-- > 0));
+		if (IS_CSI_START(bch) && --line_ansi->escs_in_seq == 0)
+			break;
+	} while (p > start);
 	*end = ptr_diff(p, start);
 	xbuf_reset(&last_ansi);
 }
@@ -1232,6 +1240,9 @@ static int store_ansi(LWCHAR ch, constant char *rep, POSITION pos)
 	{
 	case ANSI_MID: {
 		STORE_CHAR(ch, AT_ANSI, rep, pos);
+		/* Count stored ESCs, so remove_ansi can find the start of the sequence. */
+		if (IS_CSI_START(ch))
+			line_ansi->escs_in_seq++;
 		switch (ansi_osc8_state(line_ansi))
 		{
 		case OSC8_PARAMS: in_osc8_link = FALSE; break;
