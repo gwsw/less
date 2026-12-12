@@ -130,6 +130,12 @@
 
 * Fix missing color changes when fg and bg are same color.
 
+* Fix possible use-after-free when saving file marks (github #869).
+
+* Fix possible use-after-free when clearing filters during SIGINT.
+
+* Don't allocate memory from the SIGUSR1 signal handler.
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710

@@ -1153,7 +1153,9 @@ v715            Treat LESS_SHELL_LINES<=0 as 0; fix crash on bad mouse report;
                 and -n; fix bugs searching for offscreen pattern in long line;
                 fix missing search mark in status column when scrolling back;
                 fix terminal deinit without init; fix file leak; fix running
-                LESSOPEN script more than once; fix missing color changes.
+                LESSOPEN script more than once; fix missing color changes;
+                fix use-after-free saving file marks; fix use-after-free in
+                SIGINT; don't alloc memory from signal handler.
 */
 
 char version[] = "715x";
