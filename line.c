@@ -1692,6 +1692,36 @@ static LWCHAR ch_read_utf8(int utf8_err, int *raw_width)
 
 struct col_pos { int col; POSITION pos; };
 
+/*
+ * Return the number of screen columns used to display a char
+ * (not part of an ANSI sequence), if it is displayed at column col
+ * and follows prev_ch. The result may be negative (for backspace).
+ */
+static int char_columns(LWCHAR ch, LWCHAR prev_ch, int col)
+{
+	int attr = 0; /* {{ ignoring attribute is not correct for magic cookie terminals }} */
+
+	if (ch == '\b')
+	{
+		if (proc_backspace == OPT_ONPLUS || (bs_mode == BS_CONTROL && proc_backspace == OPT_OFF))
+			return (int) strlen(prchar(ch));
+		return (utf_mode && is_wide_char(prev_ch)) ? -2 : -1;
+	}
+	if (ch == '\t')
+	{
+		if (proc_tab == OPT_ONPLUS || (bs_mode == BS_CONTROL && proc_tab == OPT_OFF))
+			return (int) strlen(prchar(ch));
+		return tab_spaces(col);
+	}
+	if ((!utf_mode || is_ascii_char(ch)) && control_char(ch))
+		return (int) strlen(prchar(ch));
+	if (is_omit_char(ch))
+		return (bs_mode == BS_CONTROL) ? (int) strlen(utf_mode ? prutfchar(ch) : prchar(ch)) : 0;
+	if (utf_mode && ctldisp != OPT_ON && is_ubin_char(ch))
+		return (int) strlen(prutfchar(ch));
+	return pwidth(ch, attr, prev_ch, attr);
+}
+
 static void col_vs_pos(POSITION linepos, mutable struct col_pos *cp, POSITION saved_pos, int saved_col)
 {
 	int col = (saved_col < 0) ? 0 : saved_col;
@@ -1731,32 +1761,9 @@ static void col_vs_pos(POSITION linepos, mutable struct col_pos *cp, POSITION sa
 		{
 			/* start of ansi sequence */
 			(void) ansi_step(pansi, ch);
-		} else if (ch == '\b')
-		{
-			if (proc_backspace == OPT_ONPLUS || (bs_mode == BS_CONTROL && proc_backspace == OPT_OFF))
-				cw = (int) strlen(prchar(ch));
-			else
-				cw = (utf_mode && is_wide_char(prev_ch)) ? -2 : -1;
-		} else if (ch == '\t')
-		{
-			if (proc_tab == OPT_ONPLUS || (bs_mode == BS_CONTROL && proc_tab == OPT_OFF))
-				cw = (int) strlen(prchar(ch));
-			else
-				cw = tab_spaces(col);
-		} else if ((!utf_mode || is_ascii_char(ch)) && control_char(ch))
-		{
-			cw = (int) strlen(prchar(ch));
 		} else
 		{
-			int attr = 0; /* {{ ignoring attribute is not correct for magic cookie terminals }} */
-			if (is_omit_char(ch))
-			{
-				if (bs_mode == BS_CONTROL)
-					cw = strlen(utf_mode ? prutfchar(ch) : prchar(ch));
-			} else if (utf_mode && ctldisp != OPT_ON && is_ubin_char(ch))
-				cw = (int) strlen(prutfchar(ch));
-			else
-				cw = pwidth(ch, attr, prev_ch, attr);
+			cw = char_columns(ch, prev_ch, col);
 		}
 		col += cw;
 		prev_ch = ch;
@@ -1998,12 +2005,13 @@ public int skip_columns(int cols, constant char **linep, size_t *line_lenp)
 	constant char *line = *linep;
 	constant char *eline = line + *line_lenp;
 	LWCHAR pch = 0;
+	int col = 0;
 	size_t bytes;
 
-	while (cols > 0 && line < eline)
+	while (col < cols && line < eline)
 	{
 		LWCHAR ch = step_charc(&line, +1, eline);
-		struct ansi_state *pansi = ansi_start(ch);
+		struct ansi_state *pansi = (ctldisp == OPT_ONPLUS) ? ansi_start(ch) : NULL;
 		if (pansi != NULL)
 		{
 			skip_ansi(pansi, ch, &line, eline);
@@ -2011,8 +2019,8 @@ public int skip_columns(int cols, constant char **linep, size_t *line_lenp)
 			pch = 0;
 		} else
 		{
-			int w = pwidth(ch, 0, pch, 0);
-			cols -= w;
+			/* Use the same widths as col_vs_pos, so we skip what is displayed. */
+			col += char_columns(ch, pch, col);
 			pch = ch;
 		}
 	}
