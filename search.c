@@ -2422,6 +2422,8 @@ public lbool is_filtering(void)
 {
 	if (ch_getflags() & CH_HELPFILE)
 		return (FALSE);
+	if (sigs & S_INTERRUPT)
+		return (FALSE); /* filters will be cleared in psignals */
 	return (filter_infos != NULL);
 }
 #endif

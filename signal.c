@@ -56,9 +56,6 @@ static RETSIGTYPE u_interrupt(int type)
 	if (kbhit())
 		getkey();
 #endif
-#if HILITE_SEARCH
-	set_filter_pattern(NULL, 0);
-#endif
 	polling_ok();
 	intio();
 }
@@ -134,9 +131,6 @@ static BOOL WINAPI wbreak_handler(DWORD dwCtrlType)
 	case CTRL_C_EVENT:
 	case CTRL_BREAK_EVENT:
 		sigs |= S_INTERRUPT;
-#if HILITE_SEARCH
-		set_filter_pattern(NULL, 0);
-#endif
 		return (TRUE);
 	default:
 		break;
@@ -310,6 +304,9 @@ public void psignals(void)
 	{
 		if (quit_on_intr)
 			quit(QUIT_INTERRUPT);
+#if HILITE_SEARCH
+		set_filter_pattern(NULL, 0); /* Clear filters */
+#endif
 		getcc_clear();
 #if MSDOS_COMPILER==WIN32C
 		win32_getch_clear();
