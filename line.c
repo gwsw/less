@@ -934,7 +934,14 @@ static int store_char(LWCHAR ch, int a, constant char *rep, POSITION pos)
 	{
 		if (line_pos == NULL_POSITION)
 			line_pos = pos;
-		if (shifted_ansi.end > 0)
+		/*
+		 * If linebuf.end < linebuf.print, we are overstriking a char
+		 * that was shifted off the screen (backc moved end below print).
+		 * Don't copy shifted ANSI sequences yet; they would be put
+		 * below print (so never output) and would overwrite the
+		 * overstruck char, which rep may point to.
+		 */
+		if (shifted_ansi.end > 0 && linebuf.end >= linebuf.print)
 		{
 			/* Copy shifted ANSI sequences to beginning of line. */
 			for (i = 0;  i < shifted_ansi.end;  i++)
