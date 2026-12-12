@@ -370,6 +370,13 @@ static lbool match_pattern1(PATTERN_TYPE pattern, constant char *tpattern, const
 		int ecount;
 		int mcount = pcre_exec(pattern, NULL, line, line_len,
 			line_off, flags, ovector, OVECTOR_COUNT);
+		/*
+		 * pcre_exec returns 0 if the match succeeded but ovector
+		 * was too small to hold all the substrings; in that case
+		 * the first OVECTOR_COUNT/3 pairs are set.
+		 */
+		if (mcount == 0)
+			mcount = OVECTOR_COUNT/3;
 		matched = (mcount > 0);
 		ecount = nsp-1;
 		if (ecount > mcount) ecount = mcount;
