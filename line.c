@@ -979,14 +979,15 @@ static int store_char(LWCHAR ch, int a, constant char *rep, POSITION pos)
 		(linebuf.end == linebuf.print || (linebuf.end == linebuf.print+1 && (linebuf.attr[linebuf.end-1] & AT_PLACEHOLDER))))
 		need_shift = TRUE;
 	inc_end_column(w);
+	if (need_shift && a == AT_ANSI)
+		/* Save ANSI attributes; save all bytes of a multibyte char. */
+		xbuf_add_data(&shifted_ansi, rep, replen);
 	for (i = 0;  i < replen;  i++)
 		add_linebuf(*rep++, a, 0);
 
 	if (need_shift)
 	{
 		/* We haven't left-shifted enough yet. */
-		if (a == AT_ANSI)
-			xbuf_add_char(&shifted_ansi, (char) ch); /* Save ANSI attributes */
 		if (linebuf.end > linebuf.print)
 		{
 			/* Shift left enough to put last byte of this char at print-1. */
