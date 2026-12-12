@@ -441,8 +441,6 @@ static lbool match_pattern1(PATTERN_TYPE pattern, constant char *tpattern, const
 #endif
 	}
 	*sp = *ep = NULL;
-	matched = (!(search_type & SRCH_NO_MATCH) && matched) ||
-			((search_type & SRCH_NO_MATCH) && !matched);
 	return (matched != 0);
 }
 
@@ -455,7 +453,8 @@ static lbool subsearch_ok(constant char **sp, constant char **ep, int *subsearch
 	int i;
 	if (*subsearch == 0)
 		return TRUE;
-	for (i = 1;  i <= NUM_SEARCH_COLORS;  i++)
+	/* sp/ep are terminated by a NULL entry; entries after it are not set. */
+	for (i = 1;  i <= NUM_SEARCH_COLORS && sp[i] != NULL && ep[i] != NULL;  i++)
 	{
 		if (ep[i] != sp[i]) /* i-th subpattern matched */
 		{
@@ -470,22 +469,28 @@ static lbool subsearch_ok(constant char **sp, constant char **ep, int *subsearch
 public lbool match_pattern(PATTERN_TYPE pattern, constant char *tpattern, constant char *line, size_t line_len, size_t line_off, constant char **sp, constant char **ep, int nsp, int notbol, int search_type)
 {
 	int subsearch = search_type & SRCH_SUBSEARCH_ALL;
+	lbool matched;
 	for (;;)
 	{
-		size_t mlen;
-		lbool matched = match_pattern1(pattern, tpattern, line, line_len, line_off, sp, ep, nsp, notbol, search_type);
+		size_t mend;
+		matched = match_pattern1(pattern, tpattern, line, line_len, line_off, sp, ep, nsp, notbol, search_type);
 		if (!matched || subsearch_ok(sp, ep, &subsearch))
-			return matched;
+			break;
 		/* We have a match, but it does not satisfy all SUBSEARCH conditions.
 		 * Continue searching after this match. */
-		mlen = ptr_diff(ep[0], line);
-		if (mlen == 0)
+		mend = ptr_diff(ep[0], line);
+		if (mend <= line_off)
+		{
 			/* If the match is empty, we can't progress. */
-			return FALSE;
-		line += mlen;
-		line_len -= mlen;
+			matched = FALSE;
+			break;
+		}
+		line_off = mend;
 		notbol = 1;
 	}
+	if (search_type & SRCH_NO_MATCH)
+		matched = !matched;
+	return matched;
 }
 
 /*
