@@ -159,6 +159,8 @@
 
 * Fix searching with more than 5 parentheses on PCRE1 (github #878).
 
+* SIGINT while running the "|" (pipe) command should not kill less.
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710

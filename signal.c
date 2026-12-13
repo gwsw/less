@@ -167,6 +167,46 @@ static RETSIGTYPE sigusr1(int type)
 #endif
 
 /*
+ * Restore signals to defaults.
+ * If keep_intr is set, leave the SIGINT and SIGQUIT handlers unchanged.
+ */
+static void default_signals(lbool keep_intr)
+{
+	if (!keep_intr)
+	{
+#if MSDOS_COMPILER==WIN32C
+		SetConsoleCtrlHandler(wbreak_handler, FALSE);
+#else
+		(void) LSIGNAL(SIGINT, SIG_DFL);
+#endif
+#ifdef SIGQUIT
+		(void) LSIGNAL(SIGQUIT, SIG_DFL);
+#endif
+	}
+#ifdef SIGTSTP
+	(void) LSIGNAL(SIGTSTP, SIG_DFL);
+#endif
+#ifdef SIGWINCH
+	(void) LSIGNAL(SIGWINCH, SIG_IGN);
+#endif
+#ifdef SIGWIND
+	(void) LSIGNAL(SIGWIND, SIG_IGN);
+#endif
+#ifdef SIGTERM
+	(void) LSIGNAL(SIGTERM, SIG_DFL);
+#endif
+#ifdef SIGHUP
+	(void) LSIGNAL(SIGHUP, SIG_DFL);
+#endif
+#ifdef SIGALRM
+	(void) LSIGNAL(SIGALRM, SIG_DFL);
+#endif
+#ifdef SIGUSR1
+	(void) LSIGNAL(SIGUSR1, SIG_DFL);
+#endif
+}
+
+/*
  * Set up the signal handlers.
  */
 public void init_signals(lbool on)
@@ -207,40 +247,26 @@ public void init_signals(lbool on)
 #endif
 	} else
 	{
-		/*
-		 * Restore signals to defaults.
-		 */
-#if MSDOS_COMPILER==WIN32C
-		SetConsoleCtrlHandler(wbreak_handler, FALSE);
-#else
-		(void) LSIGNAL(SIGINT, SIG_DFL);
-#endif
-#ifdef SIGTSTP
-		(void) LSIGNAL(SIGTSTP, SIG_DFL);
-#endif
-#ifdef SIGWINCH
-		(void) LSIGNAL(SIGWINCH, SIG_IGN);
-#endif
-#ifdef SIGWIND
-		(void) LSIGNAL(SIGWIND, SIG_IGN);
-#endif
-#ifdef SIGQUIT
-		(void) LSIGNAL(SIGQUIT, SIG_DFL);
-#endif
-#ifdef SIGTERM
-		(void) LSIGNAL(SIGTERM, SIG_DFL);
-#endif
-#ifdef SIGHUP
-		(void) LSIGNAL(SIGHUP, SIG_DFL);
-#endif
-#ifdef SIGALRM
-		(void) LSIGNAL(SIGALRM, SIG_DFL);
-#endif
-#ifdef SIGUSR1
-		(void) LSIGNAL(SIGUSR1, SIG_DFL);
-#endif
+		default_signals(FALSE);
 	}
 }
+
+#if !MSDOS_COMPILER
+/*
+ * Set signal handlers for use while piping data to a shell command.
+ * Like init_signals(FALSE), but the command receives keyboard signals too;
+ * less should not die from them, but an interrupt should stop sending
+ * data to the command.
+ */
+public void init_pipe_signals(void)
+{
+	(void) LSIGNAL(SIGINT, u_interrupt);
+#ifdef SIGQUIT
+	(void) LSIGNAL(SIGQUIT, SIG_IGN);
+#endif
+	default_signals(TRUE);
+}
+#endif
 
 /*
  * Process any signals we have received.

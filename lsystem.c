@@ -286,7 +286,7 @@ static int pipe_data(constant char *cmd, POSITION spos, POSITION epos, constant 
 	flush();
 	raw_mode(FALSE);
 #if !MSDOS_COMPILER
-	init_signals(FALSE);
+	init_pipe_signals();
 #endif
 #if MSDOS_COMPILER==WIN32C
 	close_getchr();
@@ -301,6 +301,8 @@ static int pipe_data(constant char *cmd, POSITION spos, POSITION epos, constant 
 		/*
 		 * Read a character from the file and give it to the pipe.
 		 */
+		if (ABORT_SIGS())
+			break;
 		c = ch_forw_get();
 		if (c == EOI)
 			break;
@@ -311,7 +313,7 @@ static int pipe_data(constant char *cmd, POSITION spos, POSITION epos, constant 
 	/*
 	 * Finish up the last line.
 	 */
-	while (c != '\n' && c != EOI ) 
+	while (c != '\n' && c != EOI && !ABORT_SIGS())
 	{
 		c = ch_forw_get();
 		if (c == EOI)
