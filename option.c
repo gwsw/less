@@ -267,6 +267,13 @@ public void scan_option(constant char *s, lbool is_env)
 			}
 			break;
 		case O_STRING:
+			if (set_default)
+			{
+				PARG parg;
+				parg.p_string = opt_desc(o);
+				error(LM(Cannot_use_dash_plus), &parg);
+				return;
+			}
 			if (*s == '\0')
 			{
 				/*
