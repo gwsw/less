@@ -1166,7 +1166,8 @@ v715            Treat LESS_SHELL_LINES<=0 as 0; fix crash on bad mouse report;
                 don't let SIGINT in pipe cmd kill less; %g adds "./" to name;
                 fix array overflow when resizing screen; fix G with -s;
                 fix --no-paste with multibyte chars; fix bug retaining fraction
-                across cmds; fix issue with cmdbuf strings >2048 bytes.
+                across cmds; fix issue with cmdbuf strings >2048 bytes; allow
+                -+ and --+ syntax on numeric options.
 */
 
 char version[] = "715x";

@@ -287,14 +287,20 @@ public void scan_option(constant char *s, lbool is_env)
 				return;
 			break;
 		case O_NUMBER:
-			if (*s == '\0')
+			if (set_default)
 			{
-				pendopt = o;
-				return;
+				if (!(o->otype & O_UNSUPPORTED))
+					*(o->ovar) = o->odefault;
+			} else
+			{
+				if (*s == '\0')
+				{
+					pendopt = o;
+					return;
+				}
+				if (!(o->otype & O_UNSUPPORTED))
+					getnumc(&s, printopt, (o->otype & O_NEGOK) != 0, o->ovar);
 			}
-			if (o->otype & O_UNSUPPORTED)
-				break;
-			getnumc(&s, printopt, (o->otype & O_NEGOK) != 0, o->ovar);
 			break;
 		}
 		/*

@@ -851,6 +851,8 @@ Similarly, if a long option name appears in the LESS variable, it can be reset
 to its default value on the command line by beginning the command
 line option with
 .RB "\[dq]" "\-\-+" "\[dq]."
+Resetting an option to its default in this way
+does not work for string-valued options.
 .PP
 Some options like
 .B "\-D"

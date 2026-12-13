@@ -18,6 +18,8 @@
 
 * Enable -R by default (github #839).
 
+* Allow -+ and --+ option syntax to work on numeric options.
+
 * Add --time-file-size option (github #815).
 
 * Add --no-underline-header option (github #841).
