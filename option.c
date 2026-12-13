@@ -94,6 +94,8 @@ public void scan_option(constant char *s, lbool is_env)
 			case O_NUMBER:
 				printopt = opt_desc(pendopt);
 				getnumc(&s, printopt, (pendopt->otype & O_NEGOK) != 0, pendopt->ovar);
+				if (pendopt->ofunc != NULL)
+					(*pendopt->ofunc)(INIT, s);
 				break;
 			}
 		}
