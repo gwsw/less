@@ -168,6 +168,8 @@
 
 * Fix G command with -s and unterminated final line (github #880).
 
+* Fix --no-paste bug with multibyte chars after a newline (github #881).
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710

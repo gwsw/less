@@ -1351,7 +1351,14 @@ static int cmd_char2(char c, lbool stay_in_completion)
 		literal = FALSE;
 		return (cmd_ichar(cmd_mbc_buf, len));
 	}
-		
+
+	/*
+	 * Multibyte chars don't go through cmd_edit,
+	 * so check here whether we are ignoring input (--no-paste).
+	 */
+	if (len > 1 && is_ignoring_input(A_INVALID))
+		return (CC_OK);
+
 	/*
 	 * See if it is a line-editing character.
 	 */
