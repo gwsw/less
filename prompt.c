@@ -345,6 +345,11 @@ static void protochar(char c, int where)
 			ap_quest();
 		else
 		{
+			if (strncmp(s, PATHNAME_SEP, strlen(PATHNAME_SEP)) != 0)
+			{
+				ap_char('.');
+				ap_str(PATHNAME_SEP);
+			}
 			ap_str(s);
 			free(s);
 		}

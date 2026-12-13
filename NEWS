@@ -161,6 +161,9 @@
 
 * SIGINT while running the "|" (pipe) command should not kill less.
 
+* %g in a prompt adds "./" to front of relative paths, to prevent strange
+  pathnames from being misinterpreted by the editor or other commands.
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710

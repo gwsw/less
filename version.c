@@ -1162,7 +1162,8 @@ v715            Treat LESS_SHELL_LINES<=0 as 0; fix crash on bad mouse report;
                 fix OSC8 underlining with malformed escape sequence; fix hang
                 with bad chars in LESSANSIOSCALLOW; fix filtering with
                 --no-search-header-columns if TAB in header column; fix bugs
-                in ^S searching; fix searching with more than 5 parentheses.
+                in ^S searching; fix searching with more than 5 parentheses;
+                don't let SIGINT in pipe cmd kill less; %g adds "./" to name.
 */
 
 char version[] = "715x";
