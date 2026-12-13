@@ -108,25 +108,45 @@ public void pos_clear(void)
  */
 public void pos_init(void)
 {
-	struct scrpos scrpos;
+	POSITION pos;
+	int sline;
+	int i;
 
 	if (sc_height <= table_size)
+	{
+		/*
+		 * Entries past the end of the (smaller) screen are no longer
+		 * meaningful; clear them so they aren't used if the screen grows.
+		 */
+		for (i = sc_height;  i < table_size;  i++)
+			table[i] = NULL_POSITION;
 		return;
+	}
 	/*
 	 * If we already have a table, remember the first line in it
 	 * before we free it, so we can copy that line to the new table.
+	 * sc_height is already the new height, so we can't use get_scrpos;
+	 * scan only the old table.
 	 */
+	pos = NULL_POSITION;
 	if (table != NULL)
 	{
-		get_scrpos(&scrpos, TOP);
+		for (i = 0;  i < table_size-1;  i++)
+		{
+			if (table[i] != NULL_POSITION)
+			{
+				pos = table[i];
+				sline = i+1;
+				break;
+			}
+		}
 		free((char*)table);
-	} else
-		scrpos.pos = NULL_POSITION;
+	}
 	table = (POSITION *) ecalloc((size_t) sc_height, sizeof(POSITION)); /*{{type-issue}}*/
 	table_size = sc_height;
 	pos_clear();
-	if (scrpos.pos != NULL_POSITION)
-		table[scrpos.ln-1] = scrpos.pos;
+	if (pos != NULL_POSITION)
+		table[sline-1] = pos;
 }
 
 /*
