@@ -1302,6 +1302,9 @@ static void multi_search(constant char *pattern, int n, int silent)
 	for (;;)
 	{
 		n = search(search_type, pattern, n);
+		if (n == -2)
+			/* Invalid pattern; don't change last search_type */
+			break;
 		/*
 		 * The SRCH_NO_MOVE flag doesn't "stick": it gets cleared
 		 * after being used once.  This allows "n" to work after

@@ -183,20 +183,35 @@ static void clear_pattern(struct pattern_info *info)
  */
 static int set_pattern(struct pattern_info *info, constant char *pattern, int search_type, int show_error)
 {
+	lbool ucase_pattern = (pattern == NULL) ? FALSE : is_ucase(pattern);
+	int old_caseless = is_caseless;
+#if !NO_REGEX
+	PATTERN_TYPE comp;
+	SET_NULL_PATTERN(comp);
+#endif
+
 	/*
 	 * Ignore case if -I is set OR
 	 * -i is set AND the pattern is all lowercase.
 	 */
-	info->is_ucase_pattern = (pattern == NULL) ? FALSE : is_ucase(pattern);
-	is_caseless = (info->is_ucase_pattern && caseless != OPT_ONPLUS) ? 0 : caseless;
+	is_caseless = (ucase_pattern && caseless != OPT_ONPLUS) ? 0 : caseless;
 #if !NO_REGEX
-	uncompile_pattern(&info->compiled);
+	/*
+	 * Compile into a temporary, so that if the new pattern is invalid,
+	 * the old pattern and its state are left intact.
+	 */
 	if (pattern != NULL)
 	{
-		if (compile_pattern(pattern, search_type, show_error, &info->compiled) < 0)
+		if (compile_pattern(pattern, search_type, show_error, &comp) < 0)
+		{
+			is_caseless = old_caseless;
 			return -1;
+		}
 	}
+	uncompile_pattern(&info->compiled);
+	info->compiled = comp;
 #endif
+	info->is_ucase_pattern = ucase_pattern;
 	/* Pattern compiled successfully; save the text too. */
 	if (info->text != NULL)
 		free(info->text);
@@ -2088,6 +2103,7 @@ public void chg_caseless(void)
  * Return the number of matches not yet found in this file
  * (that is, n minus the number of matches found).
  * Return -1 if the search should be aborted.
+ * Return -2 if the pattern is invalid; the previous pattern is kept.
  * Caller may continue the search in another file 
  * if less than n matches are found in this file.
  */
@@ -2144,7 +2160,7 @@ public int search(int search_type, constant char *pattern, int n)
 		 */
 		int show_error = !(search_type & SRCH_INCR);
 		if (set_pattern(&search_info, pattern, search_type, show_error) < 0)
-			return (-1);
+			return (-2);
 #if HILITE_SEARCH
 		if (hilite_search || status_col)
 		{
