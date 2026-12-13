@@ -458,6 +458,7 @@ public int edit_ifile(IFILE ifile)
 	char *alt_filename = NULL; /* Silence warning on older gcc versions */
 	FILE *altpipe;
 	IFILE was_curr_ifile;
+	lbool was_helpfile = FALSE;
 	char *p;
 	PARG parg;
 	ssize_t nread = 0;
@@ -596,7 +597,7 @@ public int edit_ifile(IFILE ifile)
 	was_curr_ifile = save_curr_ifile();
 	if (curr_ifile != NULL_IFILE)
 	{
-		int was_helpfile = (ch_getflags() & CH_HELPFILE);
+		was_helpfile = (ch_getflags() & CH_HELPFILE) != 0;
 		close_file();
 		if (was_helpfile && held_ifile(was_curr_ifile) <= 1)
 		{
@@ -697,6 +698,8 @@ public int edit_ifile(IFILE ifile)
 			scan_eof();
 		set_header(ch_zero());
 	}
+	if (was_helpfile)
+		end_help(ifile);
 	return (0);
 }
 

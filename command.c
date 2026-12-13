@@ -93,6 +93,7 @@ static POSITION bottompos;
 static int save_hshift;
 static int save_bs_mode;
 static int save_proc_backspace;
+static IFILE help_from_ifile = NULL_IFILE;
 static int screen_trashed_value = 0;
 static lbool literal_char = FALSE;
 static lbool ignoring_input = FALSE;
@@ -1519,6 +1520,24 @@ static POSITION get_pipe_pos(constant char *mark_msg, constant char *line_msg, m
 #endif /* PIPEC */
 
 /*
+ * The help file is being closed and ifile is about to be opened.
+ * Restore the settings that were saved when the help file was opened.
+ */
+public void end_help(IFILE ifile)
+{
+	bs_mode = save_bs_mode;
+	proc_backspace = save_proc_backspace;
+	/*
+	 * Restore the horizontal shift only if we're returning
+	 * to the file from which help was invoked.
+	 * Any other file starts unshifted.
+	 */
+	if (ifile == help_from_ifile)
+		hshift = save_hshift;
+	help_from_ifile = NULL_IFILE;
+}
+
+/*
  * Main command processor.
  * Accept and execute commands until a quit command.
  */
@@ -1989,9 +2008,6 @@ public void commands(void)
 				 * just means return to viewing the
 				 * previous file.
 				 */
-				hshift = save_hshift;
-				bs_mode = save_bs_mode;
-				proc_backspace = save_proc_backspace;
 				if (edit_prev(1) == 0)
 					break;
 			}
@@ -2143,6 +2159,7 @@ public void commands(void)
 			if (ch_getflags() & CH_HELPFILE)
 				break;
 			cmd_exec();
+			help_from_ifile = curr_ifile;
 			save_hshift = hshift;
 			hshift = 0;
 			save_bs_mode = bs_mode;

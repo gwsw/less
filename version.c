@@ -1170,7 +1170,8 @@ v715            Treat LESS_SHELL_LINES<=0 as 0; fix crash on bad mouse report;
                 -+ and --+ syntax on numeric options; fix unknown option names
                 in LESS_UNSUPPORT; fix invalid search pattern; call numeric
                 option handler if = is not used; ignore SIGINT/SIGQUIT while
-                quitting; fix history file writes.
+                quitting; fix history file writes; fix loss of settings when
+                exiting help.
 */
 
 char version[] = "715x";
