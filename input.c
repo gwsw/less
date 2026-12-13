@@ -405,8 +405,9 @@ get_back_line:
 		 */
 		(void) ch_forw_get();    /* Skip the newline */
 		c = ch_forw_get();       /* First char of "current" line */
-		/* {{ what if c == EOI? }} */
-		(void) ch_back_get();    /* Restore our position */
+		/* Restore our position; ch_forw_get doesn't advance at EOI. */
+		if (c != EOI)
+			(void) ch_back_get();
 		(void) ch_back_get();
 
 		if (c == '\n' || c == '\r')
