@@ -177,6 +177,17 @@
 * Fix possible problem with up/down arrows in cmd buffer with very
   long commands (larger than 2048 bytes).
 
+* Fix mishandling of unknown option names in LESS_UNSUPPORT.
+
+* Fix inconsistent behavior after entering invalid search pattern
+  (github #884).
+
+* Fix bad handling of numeric options if = is not used (github #885).
+
+* Ignore receipt of SIGINT/SIGQUIT while already quitting.
+
+* Fix minor issues writing history file.
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710

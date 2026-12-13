@@ -1167,7 +1167,10 @@ v715            Treat LESS_SHELL_LINES<=0 as 0; fix crash on bad mouse report;
                 fix array overflow when resizing screen; fix G with -s;
                 fix --no-paste with multibyte chars; fix bug retaining fraction
                 across cmds; fix issue with cmdbuf strings >2048 bytes; allow
-                -+ and --+ syntax on numeric options.
+                -+ and --+ syntax on numeric options; fix unknown option names
+                in LESS_UNSUPPORT; fix invalid search pattern; call numeric
+                option handler if = is not used; ignore SIGINT/SIGQUIT while
+                quitting; fix history file writes.
 */
 
 char version[] = "715x";
