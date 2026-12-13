@@ -280,6 +280,18 @@ static enum tag_result findctag(constant char *tag)
 	 */
 	while (fgets(tline, sizeof(tline), f) != NULL)
 	{
+		size_t len = strlen(tline);
+		if (len > 0 && tline[len-1] != '\n')
+		{
+			/*
+			 * Line is too long for tline.
+			 * Discard the rest of it, so it isn't
+			 * parsed as a separate line.
+			 */
+			int ch;
+			while ((ch = getc(f)) != EOF && ch != '\n')
+				continue;
+		}
 		if (tline[0] == '!')
 			/* Skip header of extended format. */
 			continue;
@@ -311,6 +323,9 @@ static enum tag_result findctag(constant char *tag)
 		tagfile = p;
 		while (!WHITESP(*p) && *p != '\0')
 			p++;
+		if (*p == '\0')
+			/* Pattern is missing! */
+			continue;
 		*p++ = '\0';
 		p = skipsp(p);
 		if (*p == '\0')
@@ -344,7 +359,7 @@ static enum tag_result findctag(constant char *tag)
 			tagpattern = q = p;
 			while (*p != search_char && *p != '\0')
 			{
-				if (*p == '\\')
+				if (*p == '\\' && p[1] != '\0')
 					p++;
 				if (q != p)
 				{
@@ -355,7 +370,7 @@ static enum tag_result findctag(constant char *tag)
 					p++;
 				}
 			}
-			tagendline = (q[-1] == '$');
+			tagendline = (q > tagpattern && q[-1] == '$');
 			if (tagendline)
 				q--;
 			*q = '\0';
