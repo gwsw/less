@@ -91,7 +91,7 @@ extern char *tags;
 extern char ztags[];
 #endif
 #if LESSTEST
-extern constant char *ttyin_name;
+extern char *ttyin_name;
 extern lbool is_tty;
 #endif /*LESSTEST*/
 #if MSDOS_COMPILER
@@ -129,6 +129,8 @@ public void opt_o(int type, constant char *s)
 	switch (type)
 	{
 	case INIT:
+		if (namelogfile != NULL)
+			free(namelogfile);
 		namelogfile = save(s);
 		break;
 	case TOGGLE:
@@ -356,6 +358,8 @@ public void opt_t(int type, constant char *s)
 	switch (type)
 	{
 	case INIT:
+		if (tagoption != NULL)
+			free(tagoption);
 		tagoption = save(s);
 		/* Do the rest in main() */
 		break;
@@ -394,6 +398,8 @@ public void opt__T(int type, constant char *s)
 	switch (type)
 	{
 	case INIT:
+		if (tags != NULL && tags != ztags)
+			free(tags);
 		tags = save(s);
 		break;
 	case TOGGLE:
@@ -429,6 +435,8 @@ public void opt_p(int type, constant char *s)
 			 * In "more" mode, the -p argument is a command,
 			 * not a search string, so we don't need a slash.
 			 */
+			if (every_first_cmd != NULL)
+				free(every_first_cmd);
 			every_first_cmd = save(s);
 		} else
 		{
@@ -1160,6 +1168,8 @@ public void opt_first_cmd_at_prompt(int type, constant char *s)
 	{
 	case INIT:
 	case TOGGLE:
+		if (first_cmd_at_prompt != NULL)
+			free(first_cmd_at_prompt);
 		first_cmd_at_prompt = save(s);
 		break;
 	case QUERY:
@@ -1234,10 +1244,7 @@ static lbool parse_header(constant char *s, int *lines, int *cols, POSITION *sta
 	if (!next_cnum(&s, "--header", &n))
 		return FALSE;
 	if (n > 0)
-	{
-		if (n < 1) n = 1;
 		*start_pos = find_pos((LINENUM)n);
-	}
 	return TRUE;
 }
 
@@ -1252,6 +1259,8 @@ public void opt_header(int type, constant char *s)
 	case INIT:
 		/* Can't call parse_header now because input file is not yet opened,
 		 * so find_pos won't work. */
+		if (init_header != NULL)
+			free(init_header);
 		init_header = save(s);
 		break;
 	case TOGGLE: {
@@ -1432,7 +1441,9 @@ public void opt_ttyin_name(int type, constant char *s)
 	switch (type)
 	{
 	case INIT:
-		ttyin_name = s;
+		if (ttyin_name != NULL)
+			free(ttyin_name);
+		ttyin_name = save(s);
 		is_tty = TRUE;
 		break;
 	}

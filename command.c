@@ -968,6 +968,7 @@ static void prompt(void)
 	{
 		ungetsc(first_cmd_at_prompt);
 		ungetcc_end_command();
+		free(first_cmd_at_prompt);
 		first_cmd_at_prompt = NULL;
 		return;
 	}

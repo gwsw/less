@@ -14,8 +14,8 @@
 
 #if TAGS
 
-public constant char ztags[] = "tags";
-public constant char *tags = ztags;
+public char ztags[] = "tags";
+public char *tags = ztags;
 
 static int total;
 static int curseq;
@@ -523,6 +523,8 @@ static enum tag_result findgtag(constant char *tag, int type)
 	{
 		fp = stdin;
 		/* Set tag default because we cannot read stdin again. */
+		if (tags != ztags)
+			free(tags);
 		tags = ztags;
 	} else
 	{
