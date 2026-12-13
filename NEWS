@@ -172,6 +172,9 @@
 
 * Fix bug where fraction is retained across commands (github #882).
 
+* Fix possible problem with up/down arrows in cmd buffer with very
+  long commands (larger than 2048 bytes).
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710

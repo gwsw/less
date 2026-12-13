@@ -686,16 +686,21 @@ static int cmd_updown(int action)
 			 */
 			break;
 		}
-		if (strncmp(cmdbuf, ml->string, updown_match) == 0)
+		s = ml->string;
+		/*
+		 * Skip entries too long for cmdbuf (e.g. long filenames
+		 * in the examine history). Truncating them could
+		 * silently produce a different command.
+		 */
+		if (strlen(s) >= sizeof(cmdbuf)-1)
+			continue;
+		if (strncmp(cmdbuf, s, updown_match) == 0)
 		{
 			/*
 			 * This entry matches; stop here.
 			 * Copy the entry into cmdbuf and echo it on the screen.
 			 */
 			curr_mlist->curr_mp = ml;
-			s = ml->string;
-			if (s == NULL)
-				s = "";
 			cmd_offset = 0;
 			cmd_home();
 			clear_eol();
