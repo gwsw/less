@@ -31,6 +31,7 @@ extern int sc_width, sc_height;
 extern int linenums;
 extern int wscroll;
 extern int quit_on_intr;
+extern lbool quitting;
 extern long jump_sline_fraction;
 
 /*
@@ -142,6 +143,9 @@ static BOOL WINAPI wbreak_handler(DWORD dwCtrlType)
 static RETSIGTYPE terminate(int type)
 {
 	(void) type;
+	/* If we're already quitting, let that finish. */
+	if (quitting)
+		return;
 	quit(15);
 }
 
