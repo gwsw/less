@@ -828,8 +828,8 @@ public void cmd_accept(void)
 	 */
 	if (curr_mlist == NULL || curr_mlist == ml_examine)
 		return;
-	cmd_addhist(curr_mlist, cmdbuf, TRUE);
 	curr_mlist->modified = TRUE;
+	cmd_addhist(curr_mlist, cmdbuf, TRUE);
 #endif
 }
 
@@ -1698,6 +1698,9 @@ static void copy_hist(void *uparam, struct mlist *ml, constant char *string)
 
 	if (string == NULL) /* End of file */
 	{
+		/* Append any new entries to the end of the last mlist. */
+		if (ctx->mlist != NULL)
+			write_mlist(ctx->mlist, ctx->fout);
 		/* Write any sections that were not in the original file. */
 		if (mlist_search.modified)
 		{
