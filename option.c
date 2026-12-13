@@ -765,6 +765,13 @@ public void init_unsupport(void)
 		{
 			s += 2;
 			opt = (*s == '\0') ? NULL : findopt_name(&s, NULL, NULL);
+			if (*s != '\0' && *s != ' ' && *s != '\t')
+			{
+				/* Skip unknown/ambiguous long option name. */
+				opt = NULL;
+				while (*s != '\0' && *s != ' ' && *s != '\t')
+					s++;
+			}
 		} else /* short (single-char) option */
 		{
 			if (*s == '-') s++;
