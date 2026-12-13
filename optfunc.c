@@ -386,6 +386,11 @@ public void opt__T(int type, constant char *s)
 	PARG parg;
 	char *filename;
 
+	if (!secure_allow(SF_TAGS))
+	{
+		error(LM(tags_support_is_not_available), NULL_PARG);
+		return;
+	}
 	switch (type)
 	{
 	case INIT:

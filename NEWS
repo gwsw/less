@@ -37,7 +37,7 @@
 
 * Make --cmd complete certain incomplete commands, like + does.
 
-* Disallow -t option when LESSSECURE is set.
+* Disallow -t and -T options when LESSSECURE is set.
 
 * Make | command print done message before restoring alternate screen,
   so any output from the piped command can be seen.
