@@ -1543,6 +1543,7 @@ public void commands(void)
 		clear_mca();
 		cmd_accept();
 		number = 0;
+		fraction = 0;
 		curropt = NULL;
 
 		/*

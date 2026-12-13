@@ -170,6 +170,8 @@
 
 * Fix --no-paste bug with multibyte chars after a newline (github #881).
 
+* Fix bug where fraction is retained across commands (github #882).
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710

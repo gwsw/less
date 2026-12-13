@@ -1165,7 +1165,8 @@ v715            Treat LESS_SHELL_LINES<=0 as 0; fix crash on bad mouse report;
                 in ^S searching; fix searching with more than 5 parentheses;
                 don't let SIGINT in pipe cmd kill less; %g adds "./" to name;
                 fix array overflow when resizing screen; fix G with -s;
-                fix --no-paste with multibyte chars.
+                fix --no-paste with multibyte chars; fix bug retaining fraction
+                across cmds.
 */
 
 char version[] = "715x";
