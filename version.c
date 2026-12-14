@@ -1171,7 +1171,7 @@ v715            Treat LESS_SHELL_LINES<=0 as 0; fix crash on bad mouse report;
                 in LESS_UNSUPPORT; fix invalid search pattern; call numeric
                 option handler if = is not used; ignore SIGINT/SIGQUIT while
                 quitting; fix history file writes; fix loss of settings when
-                exiting help.
+                exiting help; fix use-after-free with :e.
 */
 
 char version[] = "715x";

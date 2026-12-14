@@ -711,13 +711,14 @@ public int edit_ifile(IFILE ifile)
 public int edit_list(char *filelist)
 {
 	IFILE save_ifile;
-	constant char *good_filename;
+	char *good_filename;
 	constant char *filename;
 	char *gfilelist;
 	constant char *gfilename;
 	char *qfilename;
 	struct textlist tl_files;
 	struct textlist tl_gfiles;
+	int r;
 
 	save_ifile = save_curr_ifile();
 	good_filename = NULL;
@@ -738,8 +739,12 @@ public int edit_list(char *filelist)
 		while ((gfilename = forw_textlist(&tl_gfiles, gfilename)) != NULL)
 		{
 			qfilename = shell_unquote(gfilename);
+			/*
+			 * Save a copy of the name, since a later get_ifile
+			 * may replace the ifile's name with a shorter one.
+			 */
 			if (edit(qfilename) == 0 && good_filename == NULL)
-				good_filename = get_filename(curr_ifile);
+				good_filename = save(get_filename(curr_ifile));
 			free(qfilename);
 		}
 		free(gfilelist);
@@ -758,10 +763,13 @@ public int edit_list(char *filelist)
 		 * Trying to edit the current file; don't reopen it.
 		 */
 		unsave_ifile(save_ifile);
+		free(good_filename);
 		return (0);
 	}
 	reedit_ifile(save_ifile);
-	return (edit(good_filename));
+	r = edit(good_filename);
+	free(good_filename);
+	return (r);
 }
 
 /*
