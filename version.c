@@ -1178,7 +1178,8 @@ v715            Treat LESS_SHELL_LINES<=0 as 0; fix crash on bad mouse report;
                 backslash; fix LESSOPEN with "||-" and no output; fix bad line
                 numbers with unterminated lines; fix bad display re-editing
                 /proc file; fix lesskey "extra" string handling; fix bad
-                wrapping with --wordwrap if spaces inside an escape sequence.
+                wrapping with --wordwrap if spaces inside an escape sequence;
+                fix OSC8 link at right margin with -SR.
 */
 
 char version[] = "715x";

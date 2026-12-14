@@ -68,6 +68,7 @@ static POSITION line_contig_pos = NULL_POSITION; /* One after last byte processe
 static int end_column;  /* Printable length, accounting for backspaces, etc. */
 static int right_curr;
 static int right_column;
+static lbool right_in_osc8; /* in_osc8_link at right_curr */
 static int overstrike;  /* Next char should overstrike previous char */
 static int last_overstrike = AT_NORMAL;
 static lbool is_null_line;  /* There is no current line */
@@ -274,6 +275,7 @@ static void inc_end_column(int w)
 	{
 		right_column = end_column;
 		right_curr = (int) linebuf.end;
+		right_in_osc8 = in_osc8_link;
 	}
 	end_column += w;
 }
@@ -338,6 +340,7 @@ public void prewind(lbool contig)
 	end_column = 0;
 	right_curr = 0;
 	right_column = 0;
+	right_in_osc8 = FALSE;
 	cshift = 0;
 	overstrike = 0;
 	last_overstrike = AT_NORMAL;
@@ -1540,6 +1543,20 @@ public void pdone(lbool endline, lbool chopped, lbool forw, lbool full_pad)
 			/* We've already written in the rightmost char. */
 			end_column = right_column;
 			linebuf.end = (size_t) right_curr;
+			/*
+			 * We've discarded everything after right_curr,
+			 * possibly including an OSC 8 sequence that ends a link,
+			 * so restore the link state as of right_curr
+			 * (so add_attr_normal will close the link if necessary).
+			 * Also forget any unfinished escape sequence;
+			 * it was discarded too.
+			 */
+			if (line_ansi != NULL)
+			{
+				ansi_done(line_ansi);
+				line_ansi = NULL;
+			}
+			in_osc8_link = right_in_osc8;
 		}
 		add_attr_normal();
 		while (end_column < sc_width-1 + cshift) 

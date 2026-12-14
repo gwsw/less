@@ -216,6 +216,9 @@
 * With --wordwrap, fix bad wrapping if there are spaces inside an escape
   sequence (github #898).
 
+* Fix OSC 8 hyperlink which crosses right column when using -S and -R
+  (github #899).
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710
