@@ -1246,6 +1246,19 @@ public void ungetsc(constant char *s)
 }
 
 /*
+ * Unget a whole string of command characters, ahead of any
+ * other ungotten chars.
+ * Used for "extra" strings, which must be processed immediately
+ * after the command that produced them.
+ */
+public void ungetsc_front(constant char *s)
+{
+	size_t i = strlen(s);
+	while (i > 0)
+		ungetcc(s[--i]);
+}
+
+/*
  * Peek the next command character, without consuming it.
  */
 public char peekcc(void)
@@ -1677,7 +1690,7 @@ public void commands(void)
 			 * process it as a string of command characters.
 			 */
 			if (extra != NULL)
-				ungetsc(extra);
+				ungetsc_front(extra);
 		}
 		/*
 		 * Clear the cmdbuf string.

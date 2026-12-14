@@ -1448,7 +1448,7 @@ public int editchar(char c, int flags)
 	} else
 	{
 		if (s != NULL)
-			ungetsc(s);
+			ungetsc_front(s);
 	}
 	return action;
 }
