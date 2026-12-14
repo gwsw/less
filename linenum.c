@@ -131,6 +131,14 @@ public void add_lnum(LINENUM linenum, POSITION pos)
 	POSITION mingap;
 
 	/*
+	 * Don't cache a position that is not the start of a line.
+	 * In particular, the end of an unterminated last line
+	 * would become the middle of a line if the file grows.
+	 */
+	if (pos > ch_zero() && (ch_seek(pos-1) || ch_forw_get() != '\n'))
+		return;
+
+	/*
 	 * Find the proper place in the list for the new one.
 	 * The entries are sorted by position.
 	 */
