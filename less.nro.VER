@@ -2804,6 +2804,7 @@ Replaced by the name of the current input file.
 Replaced by the last component of the name of the current input file.
 .IP "%g"
 Replaced by the shell-escaped name of the current input file.
+If the file name begins with "-" or "+", then "./" is prepended to it.
 This is useful when the expanded string will be used in a shell command,
 such as in LESSEDIT.
 .IP "%G"
