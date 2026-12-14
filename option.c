@@ -169,6 +169,7 @@ public void scan_option(constant char *s, lbool is_env)
 			 */
 			s--;
 			optc = 'z';
+			set_default = FALSE;
 			break;
 		case 'n':
 			if (less_is_more)
