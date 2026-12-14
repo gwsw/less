@@ -974,6 +974,8 @@ public void scrsize(void)
 	}
 	if (sc_height <= 0)
 		sc_height = DEF_SC_HEIGHT;
+	else if (sc_height < 2)
+		sc_height = 2; /* need at least one text line plus the prompt line */
 
 	if (sys_width > 0)
 		sc_width = sys_width;
