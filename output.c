@@ -13,6 +13,12 @@
  */
 
 #include "less.h"
+#if HAVE_ERRNO_H
+#include <errno.h>
+#endif
+#if MUST_DEFINE_ERRNO
+extern int errno;
+#endif
 #if MSDOS_COMPILER==WIN32C
 #include "windows.h"
 #ifndef COMMON_LVB_UNDERSCORE
@@ -463,11 +469,30 @@ public void flush(void)
 #endif
 #endif
 
-	if (write(outfd, obuf, n) != (ssize_t) n)
 	{
-		if (!is_tty && outfd == 1)
-			quit(QUIT_ERROR);
-		screen_trashed();
+		/*
+		 * A write may be cut short (for example by a signal).
+		 * Keep writing so that we don't drop the rest of the buffer,
+		 * which might leave a partial escape sequence on the screen.
+		 */
+		constant char *p = obuf;
+		while (n > 0)
+		{
+			ssize_t w = write(outfd, p, n);
+			if (w <= 0)
+			{
+#ifdef EINTR
+				if (w < 0 && errno == EINTR)
+					continue;
+#endif
+				if (!is_tty && outfd == 1)
+					quit(QUIT_ERROR);
+				screen_trashed();
+				break;
+			}
+			p += w;
+			n -= (size_t) w;
+		}
 	}
 }
 

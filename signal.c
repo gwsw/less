@@ -42,7 +42,6 @@ extern long jump_sline_fraction;
 static RETSIGTYPE u_interrupt(int type)
 {
 	(void) type;
-	lbell();
 #if OS2
 	LSIGNAL(SIGINT, SIG_ACK);
 #endif
@@ -332,6 +331,9 @@ public void psignals(void)
 #endif
 	if (tsignals & S_INTERRUPT)
 	{
+#if MSDOS_COMPILER!=WIN32C
+		lbell();
+#endif
 		if (quit_on_intr)
 			quit(QUIT_INTERRUPT);
 #if HILITE_SEARCH

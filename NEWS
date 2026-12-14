@@ -219,6 +219,8 @@
 * Fix OSC 8 hyperlink which crosses right column when using -S and -R
   (github #899).
 
+* Fix possible output corruption due to interrupted write.
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710
