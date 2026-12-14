@@ -303,13 +303,15 @@ public void scan_option(constant char *s, lbool is_env)
 					*(o->ovar) = o->odefault;
 			} else
 			{
+				int n;
 				if (*s == '\0')
 				{
 					pendopt = o;
 					return;
 				}
-				if (!(o->otype & O_UNSUPPORTED))
-					getnumc(&s, printopt, (o->otype & O_NEGOK) != 0, o->ovar);
+				if (getnumc(&s, printopt, (o->otype & O_NEGOK) != 0, &n) &&
+				    !(o->otype & O_UNSUPPORTED))
+					*(o->ovar) = n;
 			}
 			break;
 		}
