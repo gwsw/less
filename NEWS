@@ -193,6 +193,8 @@
 * Fix possible use-after-free with :e that mentions the same file
   more than once under different names (github #887).
 
+* Fix possible use-after-free if cannot re-open current file (github #888).
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710

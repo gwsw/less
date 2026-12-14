@@ -2330,11 +2330,12 @@ public void commands(void)
 			 */
 			if (ch_getflags() & CH_HELPFILE)
 				break;
-			old_ifile = curr_ifile;
+			old_ifile = save_curr_ifile();
 			new_ifile = getoff_ifile(curr_ifile);
 			cmd_exec();
 			if (new_ifile == NULL_IFILE)
 			{
+				unsave_ifile(old_ifile);
 				lbell();
 				break;
 			}
@@ -2343,6 +2344,7 @@ public void commands(void)
 				reedit_ifile(old_ifile);
 				break;
 			}
+			unsave_ifile(old_ifile);
 			del_ifile(old_ifile);
 			break;
 

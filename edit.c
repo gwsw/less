@@ -429,7 +429,13 @@ static int edit_error(constant char *filename, constant char *alt_filename, FILE
 		close_altfile(alt_filename, filename);
 		free((char*)alt_filename); /* FIXME: WTF? */
 	}
-	del_ifile(ifile);
+	/*
+	 * Don't delete the ifile if a caller is holding it
+	 * (e.g. edit_list holding the current file while it opens
+	 * each file in the list); the caller still uses it.
+	 */
+	if (held_ifile(ifile) <= 0)
+		del_ifile(ifile);
 	/*
 	 * Re-open the current file.
 	 */
