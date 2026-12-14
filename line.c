@@ -857,6 +857,14 @@ public void ansi_done(struct ansi_state *pansi)
 }
 
 /*
+ * Are we in the middle of an ANSI escape sequence?
+ */
+public lbool line_in_ansi(void)
+{
+	return (line_ansi != NULL);
+}
+
+/*
  * Will w characters in attribute a fit on the screen?
  */
 static lbool fits_on_screen(int w, int a)

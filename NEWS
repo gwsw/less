@@ -213,6 +213,9 @@
 
 * Fix incorrect handling of "extra" string in lesskey files (github #897).
 
+* With --wordwrap, fix bad wrapping if there are spaces inside an escape
+  sequence (github #898).
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710

@@ -1177,7 +1177,8 @@ v715            Treat LESS_SHELL_LINES<=0 as 0; fix crash on bad mouse report;
                 to overwrite file; fix buffer overflow on :e if name ends with
                 backslash; fix LESSOPEN with "||-" and no output; fix bad line
                 numbers with unterminated lines; fix bad display re-editing
-                /proc file; fix lesskey "extra" string handling.
+                /proc file; fix lesskey "extra" string handling; fix bad
+                wrapping with --wordwrap if spaces inside an escape sequence.
 */
 
 char version[] = "715x";

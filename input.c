@@ -300,7 +300,8 @@ get_forw_line:
 		{
 			if (c == ' ' || c == '\t')
 			{
-				if (skipped_leading)
+				/* Don't wrap at a space inside an escape sequence. */
+				if (skipped_leading && !line_in_ansi())
 				{
 					wrap_pos = ch_tell();
 					savec();
@@ -579,7 +580,8 @@ get_back_line:
 		{
 			if (c == ' ' || c == '\t')
 			{
-				if (skipped_leading)
+				/* Don't wrap at a space inside an escape sequence. */
+				if (skipped_leading && !line_in_ansi())
 					wrap_pos = new_pos;
 			} else
 				skipped_leading = TRUE;
