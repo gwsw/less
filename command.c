@@ -830,7 +830,7 @@ static int mca_char(char c)
  */
 static void clear_buffers(void)
 {
-	if (!(ch_getflags() & CH_CANSEEK))
+	if (!(ch_getflags() & (CH_CANSEEK|CH_NOTRUSTSIZE)))
 		return;
 	ch_flush();
 	clr_linenum();

@@ -742,11 +742,13 @@ public void ch_flush(void)
 	if (thisfile == NULL)
 		return;
 
-	if (!(ch_flags & CH_CANSEEK))
+	if (!(ch_flags & (CH_CANSEEK|CH_NOTRUSTSIZE)))
 	{
 		/*
 		 * If input is a pipe, we don't flush buffer contents,
 		 * since the contents can't be recovered.
+		 * (A CH_NOTRUSTSIZE file is not treated as seekable,
+		 * but we can still seek back to the beginning.)
 		 */
 		ch_fsize = NULL_POSITION;
 		return;
@@ -913,12 +915,13 @@ public void ch_init(int f, int flags, ssize_t nread)
 	 */
 	ch_fsize = (flags & CH_HELPFILE) ? size_help_data : filesize(ch_file);
 
-	if (ch_fsize == 0 && nread > 0)
+	if (ch_fsize == 0 && nread > 0 && (ch_flags & CH_CANSEEK))
 	{
 		/*
 		 * This is a kludge to workaround a Linux kernel bug: files in some
 		 * pseudo filesystems like /proc and tracefs have a size of 0 according
 		 * to fstat() but have readable data.
+		 * (If the file can't seek, ch_flush will treat it as a pipe anyway.)
 		 */
 		ch_flags |= CH_NOTRUSTSIZE;
 	}
@@ -936,10 +939,12 @@ public void ch_close(void)
 	if (thisfile == NULL)
 		return;
 
-	if ((ch_flags & (CH_CANSEEK|CH_POPENED|CH_HELPFILE)) && !(ch_flags & CH_KEEPOPEN))
+	if ((ch_flags & (CH_CANSEEK|CH_POPENED|CH_HELPFILE|CH_NOTRUSTSIZE)) && !(ch_flags & CH_KEEPOPEN))
 	{
 		/*
 		 * We can seek or re-open, so we don't need to keep buffers.
+		 * (A CH_NOTRUSTSIZE file will be re-read from the beginning
+		 * when it is re-opened, so we must not keep its buffers.)
 		 */
 		ch_delbufs();
 	} else
