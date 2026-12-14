@@ -87,7 +87,8 @@ public char * shell_unquote(constant char *str)
 		size_t esclen = strlen(esc);
 		while (*str != '\0')
 		{
-			if (esclen > 0 && strncmp(str, esc, esclen) == 0)
+			/* An escape at the end of the string is taken literally. */
+			if (esclen > 0 && strncmp(str, esc, esclen) == 0 && str[esclen] != '\0')
 				str += esclen;
 			*p++ = *str++;
 		}

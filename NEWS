@@ -197,6 +197,14 @@
 
 * Fix possible buffer overflow in TAB filename completion (github #889).
 
+* Fix hang if -z is listed in LESS_UNSUPPORT (github #890).
+
+* _O followed by -o does not ask for permission to overwrite an
+  existing file (github #891).
+
+* Fix possible buffer overflow opening a filename ending in backslash
+  when LESSSECURE_ALLOW=examine (github #893).
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710
