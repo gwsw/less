@@ -205,6 +205,8 @@
 * Fix possible buffer overflow opening a filename ending in backslash
   when LESSSECURE_ALLOW=examine (github #893).
 
+* Fix LESSOPEN starting with "||-" and producing no output (github #894).
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710

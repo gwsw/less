@@ -1175,7 +1175,7 @@ v715            Treat LESS_SHELL_LINES<=0 as 0; fix crash on bad mouse report;
                 if cannot re-open current file; fix overflow in TAB completion;
                 fix hang if -z is in LESS_UNSUPPORT; _O then -o does not ask
                 to overwrite file; fix buffer overflow on :e if name ends with
-                backslash.
+                backslash; fix LESSOPEN with "||-" and no output.
 */
 
 char version[] = "715x";

@@ -520,7 +520,7 @@ public int edit_ifile(IFILE ifile)
 				chflags |= CH_POPENED;
 				if (strcmp(filename, "-") == 0)
 					chflags |= CH_KEEPOPEN;
-			} else if (strcmp(filename, "-") == 0)
+			} else if (alt_filename == NULL && strcmp(filename, "-") == 0)
 			{
 				/* 
 				 * Use standard input.
