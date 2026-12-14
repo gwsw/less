@@ -1172,7 +1172,7 @@ v715            Treat LESS_SHELL_LINES<=0 as 0; fix crash on bad mouse report;
                 option handler if = is not used; ignore SIGINT/SIGQUIT while
                 quitting; fix history file writes; fix loss of settings when
                 exiting help; fix use-after-free with :e; fix use-after-free
-                if cannot re-open current file.
+                if cannot re-open current file; fix overflow in TAB completion.
 */
 
 char version[] = "715x";

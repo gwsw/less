@@ -1183,6 +1183,7 @@ static int cmd_complete(int action)
 			free(tk_text);
 			tk_text = NULL;
 		}
+		in_completion = FALSE;
 		if (curr_cmdflags & CF_OPTION)
 			init_opt_compl();
 		else

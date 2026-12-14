@@ -195,6 +195,8 @@
 
 * Fix possible use-after-free if cannot re-open current file (github #888).
 
+* Fix possible buffer overflow in TAB filename completion (github #889).
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710
