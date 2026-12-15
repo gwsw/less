@@ -1100,8 +1100,11 @@ static void hilite_line(POSITION linepos, constant char *line, size_t line_len, 
 		if (ep[0] > &line[line_off])
 			line_off = ptr_diff(ep[0], line);
 		else if (line_off != line_len)
-			line_off++;
-		else /* end of line */
+		{
+			constant char *p = &line[line_off];
+			step_charc(&p, +1, &line[line_len]);
+			line_off = ptr_diff(p, line);
+		} else /* end of line */
 			break;
 	} while (match_pattern(info_compiled(&search_info), search_info.text,
 			line, line_len, line_off, sp, ep, nsp, 1,
