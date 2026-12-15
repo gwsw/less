@@ -1181,7 +1181,8 @@ v715            Treat LESS_SHELL_LINES<=0 as 0; fix crash on bad mouse report;
                 wrapping with --wordwrap if spaces inside an escape sequence;
                 fix OSC8 link at right margin with -SR; fix corrupted output
                 after interrupted write; fix search hilite after multibyte char;
-                fix dup header lines after G in short file.
+                fix dup header lines after G in short file; fix '' putting file
+                at wrong position.
 */
 
 char version[] = "715x";

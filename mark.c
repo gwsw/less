@@ -383,7 +383,7 @@ public void gomark(char c, int sline)
 			return;
 	}
 	if (sline == 0)
-		sline = m->m_scrpos.ln;
+		sline = scrpos.ln;
 	jump_loc(scrpos.pos, sline);
 }
 

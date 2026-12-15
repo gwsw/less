@@ -226,6 +226,8 @@
 
 * Fix duplicate header lines displayed after G in short file (github #901).
 
+* Fix '' displaying file at wrong position (github #902).
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710
