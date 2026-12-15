@@ -307,6 +307,14 @@ public void jump_loc(POSITION pos, int sline)
 #endif
 				return;
 			}
+			if (header_start_pos != NULL_POSITION && pos <= header_start_pos)
+			{
+				/*
+				 * Ran into the start of the header.
+				 * Can't display anything before it.
+				 */
+				break;
+			}
 			pos = back_line(pos, NULL, NULL);
 			if (pos == NULL_POSITION)
 			{
@@ -322,7 +330,16 @@ public void jump_loc(POSITION pos, int sline)
 		lastmark();
 		squished = FALSE;
 		screen_trashed_num(0);
-		forw(sc_height-1, pos, TRUE, FALSE, FALSE, FALSE, sindex-nline);
+		if (header_start_pos != NULL_POSITION && nline < sindex)
+		{
+			/*
+			 * The header must be at the top of the screen,
+			 * so we can't draw blank lines there.
+			 * Start the screen at the header instead.
+			 */
+			forw(sc_height-1, header_start_pos, TRUE, FALSE, FALSE, FALSE, 0);
+		} else
+			forw(sc_height-1, pos, TRUE, FALSE, FALSE, FALSE, sindex-nline);
 	} else
 	{
 		/*

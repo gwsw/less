@@ -224,6 +224,8 @@
 * Fix incorrect search highlighting if pattern matches zero chars and real
   match appears after a multibyte char (github #900).
 
+* Fix duplicate header lines displayed after G in short file (github #901).
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710
