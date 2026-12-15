@@ -85,9 +85,18 @@ public char * shell_unquote(constant char *str)
 	{
 		constant char *esc = get_meta_escape();
 		size_t esclen = strlen(esc);
-		while (*str != '\0')
+		constant char *end = str + strlen(str);
+		while (str < end)
 		{
-			if (esclen > 0 && strncmp(str, esc, esclen) == 0)
+			/*
+			 * An escape char is only an escape if it is followed by
+			 * at least one character to escape.  Otherwise a trailing
+			 * escape char (e.g. a trailing backslash in a filename)
+			 * must be treated as a literal: skipping it would make us
+			 * step past the end of the string and read/write out of
+			 * bounds (issue #893).
+			 */
+			if (esclen > 0 && str + esclen < end && strncmp(str, esc, esclen) == 0)
 				str += esclen;
 			*p++ = *str++;
 		}
