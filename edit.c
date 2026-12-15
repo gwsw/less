@@ -44,7 +44,7 @@ extern char closequote;
 
 #if LOGFILE
 extern int logfile;
-extern int force_logfile;
+extern lbool force_logfile;
 extern char *namelogfile;
 #endif
 

@@ -114,9 +114,9 @@ extern int sgr_mode;
 
 #if LOGFILE
 /*
- * Handler for -o option.
+ * Common handler for -o and -O options.
  */
-public void opt_o(int type, constant char *s)
+static void do_logfile(int type, constant char *s, lbool force)
 {
 	PARG parg;
 	char *filename;
@@ -132,6 +132,7 @@ public void opt_o(int type, constant char *s)
 		if (namelogfile != NULL)
 			free(namelogfile);
 		namelogfile = save(s);
+		force_logfile = force;
 		break;
 	case TOGGLE:
 		if (ch_getflags() & CH_CANSEEK)
@@ -150,6 +151,7 @@ public void opt_o(int type, constant char *s)
 		filename = lglob(s);
 		namelogfile = shell_unquote(filename);
 		free(filename);
+		force_logfile = force;
 		use_logfile(namelogfile);
 		sync_logfile();
 		break;
@@ -170,8 +172,15 @@ public void opt_o(int type, constant char *s)
  */
 public void opt__O(int type, constant char *s)
 {
-	force_logfile = TRUE;
-	opt_o(type, s);
+	do_logfile(type, s, TRUE);
+}
+
+/*
+ * Handler for -o option.
+ */
+public void opt_o(int type, constant char *s)
+{
+	do_logfile(type, s, FALSE);
 }
 #endif
 
