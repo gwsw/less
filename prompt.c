@@ -36,7 +36,6 @@ extern POSITION osc8_linepos;
 #endif
 #if EDITOR
 extern constant char *editor;
-extern constant char *editproto;
 #endif
 
 /*
@@ -60,9 +59,9 @@ static constant char more_proto[] =
 
 public char *prproto[3];
 public char *eprproto[3];
-public char constant *eqproto = e_proto;
-public char constant *hproto = h_proto;
-public char constant *wproto = w_proto;
+public char *eqproto;
+public char *hproto;
+public char *wproto;
 
 static char message[PROMPT_SIZE];
 static char *mp;

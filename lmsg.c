@@ -37,10 +37,10 @@ static constant struct lmsg_sym lmsg_syms[] = {
  * For historical reasons the help file is stored separately rather than
  * in the lmsgs array but it can still be overridden by a lessmsg file.
  */
-public char *help_data;
+public constant char *help_data;
 public int size_help_data;
-extern char helpdata[];
-extern int size_helpdata;
+extern constant char helpdata[];
+extern constant int size_helpdata;
 
 /*
  * Report an error in a lessmsg file.

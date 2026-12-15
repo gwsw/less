@@ -10,8 +10,6 @@
 #include <setjmp.h>
 #include "lesstest.h"
 
-extern TermInfo terminfo;
-
 int verbose = 0;
 int less_quit = 0;
 int details = 0;

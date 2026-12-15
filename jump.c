@@ -17,7 +17,7 @@
 
 extern int jump_sline;
 extern lbool squished;
-extern int sc_width, sc_height;
+extern int sc_height;
 extern int show_attn;
 extern int top_scroll;
 extern int quit_if_one_screen;

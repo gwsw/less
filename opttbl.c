@@ -29,7 +29,6 @@ public int know_dumb;           /* Don't complain about dumb terminals */
 public int quit_at_eof;         /* Quit after hitting end of file twice */
 public int quit_if_one_screen;  /* Quit if EOF on first screen */
 public int squeeze;             /* Squeeze multiple blank lines into one */
-public int tabstop;             /* Tab settings */
 public int back_scroll;         /* Repaint screen on backwards movement */
 public int forw_scroll;         /* Repaint screen on forward movement */
 public int caseless;            /* Do "caseless" searches */
@@ -95,7 +94,6 @@ public long match_shift_fraction = NUM_FRAC_DENOM/2; /* 1/2 of screen width */
 public char intr_char = CONTROL('X'); /* Char to interrupt reads */
 public char *first_cmd_at_prompt = NULL; /* Command to exec before first prompt */
 public char *autosave;          /* Actions which do autosave of history file */
-public char *end_prompt;        /* Printed after clearing the prompt */
 #if HILITE_SEARCH
 public int hilite_search;       /* Highlight matched search patterns? */
 #endif

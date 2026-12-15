@@ -161,7 +161,6 @@ static int flash_created = 0;
 #define SET_FG_COLOR(fg)        textcolor(fg)
 #define SET_BG_COLOR(bg)        textbackground(bg)
 #define SETCOLORS(fg,bg)        { SET_FG_COLOR(fg); SET_BG_COLOR(bg); }
-extern int sc_height;
 #endif
 
 #if MSDOS_COMPILER==WIN32C
@@ -213,7 +212,6 @@ static int sy_bg_color;
 public int sgr_mode;            /* Honor ANSI sequences rather than using above */
 #if MSDOS_COMPILER==WIN32C
 static DWORD init_console_output_mode;
-extern DWORD init_console_input_mode;
 extern DWORD curr_console_input_mode;
 extern DWORD base_console_input_mode;
 extern DWORD mouse_console_input_mode;

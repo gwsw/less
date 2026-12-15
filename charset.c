@@ -39,7 +39,7 @@ public lbool unsupported_multibyte = FALSE;
  * Predefined character sets,
  * selected by the LESSCHARSET environment variable.
  */
-struct charset {
+static struct charset {
 	char *name;
 	int *p_flag;
 	char *desc;
@@ -70,7 +70,7 @@ struct charset {
 /*
  * Support "locale charmap"/nl_langinfo(CODESET) values, as well as others.
  */
-struct cs_alias {
+static struct cs_alias {
 	char *name;
 	char *oname;
 } cs_aliases[] = {
@@ -836,7 +836,7 @@ public LWCHAR step_char(char **pp, signed int dir, constant char *limit)
 #define DECLARE_RANGE_TABLE_START(name) \
 	static struct wchar_range name##_array[] = {
 #define DECLARE_RANGE_TABLE_END(name) \
-	}; struct wchar_range_table name##_table = { name##_array, countof(name##_array) };
+	}; static struct wchar_range_table name##_table = { name##_array, countof(name##_array) };
 
 DECLARE_RANGE_TABLE_START(compose)
 #include "compose.uni"

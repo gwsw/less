@@ -33,7 +33,6 @@
 #endif
 
 extern int sigs;
-extern IFILE curr_ifile;
 
 #if HAVE_SYSTEM || HAVE_PIPEC
 static void print_done_msg(constant char* donemsg)

@@ -28,11 +28,8 @@
 public int sigs;
 
 extern int sc_width, sc_height;
-extern int linenums;
-extern int wscroll;
 extern int quit_on_intr;
 extern lbool quitting;
-extern long jump_sline_fraction;
 
 /*
  * Interrupt signal handler.

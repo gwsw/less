@@ -93,7 +93,7 @@ extern int sigs;
 extern lbool ignore_eoi;
 extern int exit_F_on_close;
 extern int follow_mode;
-extern int scanning_eof;
+extern lbool scanning_eof;
 extern char intr_char;
 extern lbool is_tty;
 extern int quit_if_one_screen;

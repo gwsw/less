@@ -23,10 +23,8 @@
 extern int erase_char, erase2_char, kill_char;
 extern int sigs;
 extern int quit_if_one_screen;
-extern lbool one_screen;
 extern int sc_width;
-extern int sc_height;
-extern char *kent;
+extern constant char *kent;
 extern lbool kent_mapped;
 extern int swindow;
 extern int jump_sline;

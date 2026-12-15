@@ -32,8 +32,6 @@ public void match_brac(char obrac_ch, char cbrac_ch, lbool forwdir, int n)
 	int obrac = (unsigned char) obrac_ch;
 	int cbrac = (unsigned char) cbrac_ch;
 
-	extern int ch_forw_get(), ch_back_get();
-
 	/*
 	 * Seek to the line containing the open bracket.
 	 * This is either the top or bottom line on the screen,

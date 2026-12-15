@@ -44,8 +44,6 @@ extern int no_underline_header;
 extern POSITION header_start_pos;
 extern lbool getting_one_screen;
 #if HILITE_SEARCH
-extern int hilite_search;
-extern int status_col;
 #endif
 #if TAGS
 extern char *tagoption;

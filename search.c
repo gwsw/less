@@ -34,7 +34,6 @@ extern int hilite_target;
 extern void *ml_search;
 extern POSITION start_attnpos;
 extern POSITION end_attnpos;
-extern int utf_mode;
 extern int sc_width;
 extern int sc_height;
 extern int hshift;
@@ -69,7 +68,7 @@ static POSITION osc8_uri_end = NULL_POSITION;
 static POSITION osc8_text_start = NULL_POSITION;
 static POSITION osc8_text_end = NULL_POSITION;
 char *osc8_uri = NULL;
-constant char *osc8_search_param = NULL;
+static constant char *osc8_search_param = NULL;
 #endif
 
 /*

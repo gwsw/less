@@ -125,7 +125,7 @@ extern int sigs;
 extern int follow_mode;
 extern lbool waiting_for_data;
 extern constant char *help_data;
-extern constant int size_help_data;
+extern int size_help_data;
 extern IFILE curr_ifile;
 #if LOGFILE
 extern int logfile;
