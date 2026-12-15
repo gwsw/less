@@ -1355,7 +1355,8 @@ static int cmd_char2(char c, lbool stay_in_completion)
 		 * Insert the char, even if it is a line-editing char.
 		 */
 		literal = FALSE;
-		return (cmd_ichar(cmd_mbc_buf, len));
+		if (!is_ignoring_input(A_INVALID))
+			return (cmd_ichar(cmd_mbc_buf, len));
 	}
 
 	/*
