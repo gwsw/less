@@ -75,10 +75,10 @@ public void lsystem(constant char *cmd, constant char *donemsg)
 		cmd++;
 	else
 	{
+		PARG parg;
 		clear_bot();
-		putstr("!");
-		putstr(cmd);
-		putstr("\n");
+		parg.p_string = cmd;
+		less_printf("!%s\n", &parg);
 	}
 
 #if MSDOS_COMPILER
@@ -260,6 +260,7 @@ static int pipe_data(constant char *cmd, POSITION spos, POSITION epos, constant 
 	FILE *f;
 	int c;
 	char *scmd;
+	PARG parg;
 
 	/*
 	 * This is structured much like lsystem().
@@ -282,10 +283,9 @@ static int pipe_data(constant char *cmd, POSITION spos, POSITION epos, constant 
 		error(LM(Cannot_create_pipe), NULL_PARG);
 		return (-1);
 	}
+	parg.p_string = cmd;
 	clear_bot();
-	putstr("!");
-	putstr(cmd);
-	putstr("\n");
+	less_printf("!%s\n", &parg);
 
 	term_deinit();
 	flush();
