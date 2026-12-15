@@ -578,7 +578,7 @@ static enum tag_result findgtag(constant char *tag, int type)
 			constant char *line;
 			size_t len;
 
-			if (sigs)
+			if (ABORT_SIGS())
 			{
 #if HAVE_POPEN
 				if (fp != stdin)
