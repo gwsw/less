@@ -1474,6 +1474,22 @@ static int mlist_size(struct mlist *ml)
 }
 
 /*
+ * Get the name of the history file in the directory named by an
+ * environment variable.  If we're going to write the file,
+ * the directory must exist.
+ */
+static char * histfile_in_envdir(constant char *var, lbool must_exist)
+{
+	constant char *dir = lgetenv(var);
+
+	if (isnullenv(dir))
+		return (NULL);
+	if (!must_exist && !is_dir(dir))
+		return (NULL);
+	return (dirfile(dir, &LESSHISTFILE[1], must_exist));
+}
+
+/*
  * Get the name of the history file.
  */
 static char * histfile_find(lbool must_exist)
@@ -1486,7 +1502,7 @@ static char * histfile_find(lbool must_exist)
 	if (isnullenv(home))
 		home = lgetenv("INIT");
 #endif
-	name = dirfile(lgetenv("XDG_STATE_HOME"), &LESSHISTFILE[1], must_exist);
+	name = histfile_in_envdir("XDG_STATE_HOME", must_exist);
 	if (name == NULL)
 	{
 		char *dir = dirfile(home, ".local/state", TRUE);
@@ -1497,7 +1513,7 @@ static char * histfile_find(lbool must_exist)
 		}
 	}
 	if (name == NULL)
-		name = dirfile(lgetenv("XDG_DATA_HOME"), &LESSHISTFILE[1], must_exist);
+		name = histfile_in_envdir("XDG_DATA_HOME", must_exist);
 	if (name == NULL)
 		name = dirfile(home, LESSHISTFILE, must_exist);
 	return (name);

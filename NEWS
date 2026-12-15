@@ -230,6 +230,9 @@
 
 * Make F mode update if file is truncated (github #903).
 
+* Fix failure to create history file if XDG_STATE_HOME does not exist
+  (github #904).
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710
