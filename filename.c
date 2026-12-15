@@ -1197,6 +1197,20 @@ public lbool curr_ifile_changed(void)
 }
 
 /*
+ * Has the file open on fd been truncated to less than pos bytes?
+ */
+public lbool file_truncated(int fd, POSITION pos)
+{
+#if HAVE_STAT
+	less_stat_t st;
+	if (fd >= 0 && less_fstat(fd, &st) == 0 && S_ISREG(st.st_mode) &&
+	    (POSITION) st.st_size < pos)
+		return (TRUE);
+#endif
+	return (FALSE);
+}
+
+/*
  * 
  */
 public constant char * shell_coption(void)

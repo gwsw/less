@@ -372,6 +372,14 @@ static int ch_get(void)
 				screen_trashed_num(2);
 				return (EOI);
 			}
+			if (ignore_eoi && follow_mode == FOLLOW_DESC &&
+			    (ch_flags & (CH_CANSEEK|CH_NOTRUSTSIZE)) == CH_CANSEEK &&
+			    file_truncated(ch_file, pos))
+			{
+				/* screen_trashed=3 causes make_display to discard buffered data. */
+				screen_trashed_num(3);
+				return (EOI);
+			}
 			if (sigs)
 				return (EOI);
 			if (read_pipe_at_eof)

@@ -881,6 +881,14 @@ static void make_display(void)
 			 * and jump to the end of the file. */
 			reopen_curr_ifile();
 			jump_forw();
+		} else if (is_screen_trashed() == 3)
+		{
+			/* Special case used by ignore_eoi: the file was truncated
+			 * in place; discard old data and jump to the end of the file. */
+			clear_buffers();
+			pos_clear(); /* screen positions refer to the old data */
+			soft_eof = NULL_POSITION;
+			jump_forw();
 		}
 		repaint();
 		top_scroll = save_top_scroll;
