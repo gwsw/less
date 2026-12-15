@@ -259,6 +259,7 @@ static int pipe_data(constant char *cmd, POSITION spos, POSITION epos, constant 
 {
 	FILE *f;
 	int c;
+	char *scmd;
 
 	/*
 	 * This is structured much like lsystem().
@@ -271,8 +272,12 @@ static int pipe_data(constant char *cmd, POSITION spos, POSITION epos, constant 
 		error(LM(Cannot_seek_to_start_position), NULL_PARG);
 		return (-1);
 	}
-
-	if ((f = popen(cmd, "w")) == NULL)
+	scmd = shell_cmd_string(cmd);
+	if (scmd == NULL)
+		return (-1);
+	f = popen(scmd, "w");
+	free(scmd);
+	if (f == NULL)
 	{
 		error(LM(Cannot_create_pipe), NULL_PARG);
 		return (-1);

@@ -233,6 +233,8 @@
 * Fix failure to create history file if XDG_STATE_HOME does not exist
   (github #904).
 
+* Make pipe command (|) use $SHELL to run shell command.
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710

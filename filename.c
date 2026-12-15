@@ -596,44 +596,12 @@ public char * readfd(FILE *fd)
 static FILE * shellcmd(constant char *cmd)
 {
 	FILE *fd;
+	char *scmd = shell_cmd_string(cmd);
 
-#if HAVE_SHELL
-	constant char *shell;
-
-	shell = lgetenv("SHELL");
-	if (!isnullenv(shell))
-	{
-		constant char *copt = shell_coption();
-
-		/*
-		 * Read the output of <$SHELL -c cmd>.  
-		 * Escape any metacharacters in the command.
-		 */
-		if (copt == NULL)
-		{
-			fd = popen(cmd, "r");
-		} else
-		{
-			char *esccmd = shell_quote(cmd);
-			if (esccmd == NULL)
-			{
-				error(LM(cannot_quote_command), NULL_PARG);
-				return NULL;
-			} else
-			{
-				size_t len = strlen(shell) + strlen(esccmd) + strlen(copt) + 3;
-				char *scmd = (char *) ecalloc(len, sizeof(char));
-				SNPRINTF3(scmd, len, "%s %s %s", shell, copt, esccmd);
-				fd = popen(scmd, "r");
-				free(scmd);
-				free(esccmd);
-			}
-		}
-	} else
-#endif
-	{
-		fd = popen(cmd, "r");
-	}
+	if (scmd == NULL)
+		return NULL;
+	fd = popen(scmd, "r");
+	free(scmd);
 	/*
 	 * Redirection in `popen' might have messed with the
 	 * standard devices.  Restore binary input mode.
@@ -1208,6 +1176,44 @@ public lbool file_truncated(int fd, POSITION pos)
 		return (TRUE);
 #endif
 	return (FALSE);
+}
+
+/*
+ * Return the command string to pass to popen to run cmd:
+ * "$SHELL -c cmd" (with cmd quoted) if SHELL is set, else just cmd.
+ * Returns NULL (after printing an error) if cmd cannot be quoted.
+ * The caller must free the returned string.
+ */
+public char * shell_cmd_string(constant char *cmd)
+{
+#if HAVE_SHELL
+	constant char *shell = lgetenv("SHELL");
+	if (!isnullenv(shell))
+	{
+		constant char *copt = shell_coption();
+		if (copt != NULL)
+		{
+			/*
+			 * Run <$SHELL -c cmd>.
+			 * Escape any metacharacters in the command.
+			 */
+			size_t len;
+			char *scmd;
+			char *esccmd = shell_quote(cmd);
+			if (esccmd == NULL)
+			{
+				error(LM(cannot_quote_command), NULL_PARG);
+				return NULL;
+			}
+			len = strlen(shell) + strlen(esccmd) + strlen(copt) + 3;
+			scmd = (char *) ecalloc(len, sizeof(char));
+			SNPRINTF3(scmd, len, "%s %s %s", shell, copt, esccmd);
+			free(esccmd);
+			return scmd;
+		}
+	}
+#endif
+	return save(cmd);
 }
 
 /*
