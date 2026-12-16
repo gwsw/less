@@ -265,6 +265,8 @@
 * Don't allow -! and -+ commands to toggle non-toggleable options
   (github #910).
 
+* Fix crash with malformed termcap "cm" capability (github #911).
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710

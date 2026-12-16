@@ -1432,11 +1432,14 @@ public constant char * special_key_str(int key)
 #if !MSDOS_COMPILER
 static constant char *ltgoto(constant char *cap, int col, int line)
 {
+	constant char *s;
 #if USE_TERMINFO
-	return LTPARM2(cap, line, col);
+	s = LTPARM2(cap, line, col);
 #else
-	return tgoto(cap, col, line);
+	s = tgoto(cap, col, line);
 #endif
+	/* tparm returns NULL for an invalid string (eg. "%p1%s"). */
+	return (s == NULL) ? "" : s;
 }
 #endif /* MSDOS_COMPILER */
 
@@ -1680,7 +1683,7 @@ static void get_term_info(void)
 	}
 
 	sc_move = ltgetstr("cup", "cm", &sp);
-	if (sc_move == NULL || *sc_move == '\0')
+	if (sc_move == NULL || *sc_move == '\0' || *ltgoto(sc_move, 0, 0) == '\0')
 	{
 		/*
 		 * This is not an error here, because we don't 

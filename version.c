@@ -1192,7 +1192,7 @@ v715            Treat LESS_SHELL_LINES<=0 as 0; fix crash on bad mouse report;
                 quitting; fix failed search on surrogate or high chars; fix
                 buffer overflow with unterminated ${...}; ' cmd should not open
                 a new file if "examine" is disallowed; -! and -+ should not
-                toggle non-toggleable options.
+                toggle non-toggleable options; fix crash with bad "cm" cap.
 */
 
 char version[] = "715x";
