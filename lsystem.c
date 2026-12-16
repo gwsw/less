@@ -148,22 +148,7 @@ public void lsystem(constant char *cmd, constant char *donemsg)
 		if (*cmd == '\0')
 			p = save(shell);
 		else
-		{
-			constant char *copt = shell_coption();
-			if (copt == NULL)
-				p = save(cmd);
-			else
-			{
-				char *esccmd = shell_quote(cmd);
-				if (esccmd != NULL)
-				{
-					size_t len = strlen(shell) + strlen(esccmd) + strlen(copt) + 3;
-					p = (char *) ecalloc(len, sizeof(char));
-					SNPRINTF3(p, len, "%s %s %s", shell, copt, esccmd);
-					free(esccmd);
-				}
-			}
-		}
+			p = shell_cmd_string(cmd);
 	}
 	if (p == NULL)
 	{

@@ -1185,6 +1185,42 @@ public lbool file_truncated(int fd, POSITION pos)
  * Returns NULL (after printing an error) if cmd cannot be quoted.
  * The caller must free the returned string.
  */
+#if HAVE_SHELL
+/*
+ * Quote a string as a single word for /bin/sh.
+ * The command string we build is parsed by /bin/sh (via popen or system),
+ * not by $SHELL, so it must use sh quoting. This doesn't depend on
+ * LESSMETACHARS or LESSMETAESCAPE (which describe $SHELL) or on the charset.
+ */
+static char * sh_quote_arg(constant char *s)
+{
+	constant char *p;
+	char *r;
+	char *q;
+	size_t len = 3; /* open quote, close quote, null */
+
+	for (p = s;  *p != '\0';  p++)
+		len += (*p == '\'') ? 4 : 1;
+	r = q = (char *) ecalloc(len, sizeof(char));
+	*q++ = '\'';
+	for (p = s;  *p != '\0';  p++)
+	{
+		if (*p == '\'')
+		{
+			/* End the quoted string, add an escaped quote, and restart quoting. */
+			*q++ = '\'';
+			*q++ = '\\';
+			*q++ = '\'';
+			*q++ = '\'';
+		} else
+			*q++ = *p;
+	}
+	*q++ = '\'';
+	*q = '\0';
+	return (r);
+}
+#endif
+
 public char * shell_cmd_string(constant char *cmd)
 {
 #if HAVE_SHELL
@@ -1195,17 +1231,11 @@ public char * shell_cmd_string(constant char *cmd)
 		if (copt != NULL)
 		{
 			/*
-			 * Run <$SHELL -c cmd>.
-			 * Escape any metacharacters in the command.
+			 * Run <$SHELL -c cmd>, quoting cmd for /bin/sh.
 			 */
 			size_t len;
 			char *scmd;
-			char *esccmd = shell_quote(cmd);
-			if (esccmd == NULL)
-			{
-				error(LM(cannot_quote_command), NULL_PARG);
-				return NULL;
-			}
+			char *esccmd = sh_quote_arg(cmd);
 			len = strlen(shell) + strlen(esccmd) + strlen(copt) + 3;
 			scmd = (char *) ecalloc(len, sizeof(char));
 			SNPRINTF3(scmd, len, "%s %s %s", shell, copt, esccmd);
