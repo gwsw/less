@@ -747,6 +747,16 @@ static lbool valid_osc_type(int otype, lbool content)
 }
 
 /*
+ * Is a char a control char that should not appear inside an OS command?
+ */
+static lbool osc_control_char(LWCHAR ch)
+{
+	if (utf_mode && !is_ascii_char(ch))
+		return (ch >= 0x80 && ch <= 0x9F); /* C1 control */
+	return control_char(ch);
+}
+
+/*
  * Helper function for ansi_step.
  */
 static ansi_state osc_return(struct ansi_state *pansi, osc8_state ostate, ansi_state astate)
@@ -771,9 +781,27 @@ static ansi_state ansi_step2(struct ansi_state *pansi, LWCHAR ch, lbool content)
 	 */
 	switch (pansi->ostate)
 	{
+	case OSC_TYPENUM:
+	case OSC8_PARAMS:
+	case OSC8_URI:
+	case OSC_STRING:
+		/*
+		 * Don't pass control chars (other than the BEL or ESC that
+		 * may start a String Terminator) inside an OS command.
+		 */
+		if (content && ch != '\7' && ch != ESC && osc_control_char(ch))
+			return osc_return(pansi, OSC_END, ANSI_ERR);
+		break;
+	default:
+		break;
+	}
+
+	switch (pansi->ostate)
+	{
 	case OSC_START:
 		if (IS_CSI_START(ch))
-			return osc_return(pansi, OSC_INTRO, ANSI_MID);
+			/* An 8-bit CSI is a complete CSI introducer. */
+			return osc_return(pansi, (ch == CSI) ? OSC_START : OSC_INTRO, ANSI_MID);
 		break;
 	case OSC_INTRO:
 		if (ch == ']')
@@ -781,9 +809,18 @@ static ansi_state ansi_step2(struct ansi_state *pansi, LWCHAR ch, lbool content)
 		if (is_ascii_char(ch) && valid_osc_intro((char) ch, content))
 			return osc_return(pansi, OSC_STRING, ANSI_MID);
 		if (IS_CSI_START(ch))
-			return osc_return(pansi, OSC_INTRO, ANSI_MID);
+			return osc_return(pansi, (ch == CSI) ? OSC_START : OSC_INTRO, ANSI_MID);
 		/* ESC not followed by bracket; restart. */
 		pansi->ostate = OSC_START;
+		if (ch == '[')
+			return ANSI_MID;
+		/*
+		 * Other than an OS command, the only escape sequence we pass
+		 * from the file is a CSI (ESC [). Don't pass other sequences,
+		 * even if their chars are in LESSANSIMIDCHARS.
+		 */
+		if (content)
+			return ANSI_ERR;
 		break;
 	case OSC_TYPENUM:
 		if (ch >= '0' && ch <= '9')
@@ -1494,12 +1531,14 @@ static void add_attr_normal(void)
 	{
 		switch (line_ansi->ostate)
 		{
-		case OSC_START:
 		case OSC_END:
 			break;
 		default:
-			/* We're in an unterminated OSC sequence; remove it. */
+			/* We're in an unterminated sequence; remove it. */
 			remove_ansi();
+			/* Don't let pshift copy the removed chars to the next line. */
+			if (linebuf.prev_end > linebuf.end)
+				linebuf.prev_end = linebuf.end;
 			break;
 		}
 		ansi_done(line_ansi);
