@@ -256,6 +256,9 @@
 
 * Fix failed search if line contains surrogate or non-Unicode chars.
 
+* Fix buffer overflow with unterminated ${...} in lesskey file
+  (github #909).
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710

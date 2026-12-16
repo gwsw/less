@@ -160,6 +160,18 @@ static size_t add_evar(struct xbuffer *xbuf, mutable char *buf, size_t len, size
 }
 
 /*
+ * With buf[e] positioned just after NAME in "${NAME",
+ * is there a right curly bracket ending the expression
+ * (after any /STRING/REPL replacements)?
+ */
+static lbool evar_closed(constant char *buf, size_t len, size_t e)
+{
+	while (e < len && buf[e] == '/')
+		e = skipsl(buf, len, e+1);
+	return (e < len && buf[e] == '}');
+}
+
+/*
  * Expand env variables in a string.
  * Writes expanded output to xbuf. Corrupts buf.
  */
@@ -178,8 +190,18 @@ public void expand_evars(mutable char *buf, size_t len, struct xbuffer *xbuf)
 			for (e = i;  e < len;  e++)
 				if (buf[e] == '\0' || buf[e] == '}' || buf[e] == '/')
 					break;
-			if (e >= len || buf[e] == '\0')
-				break; /* missing right curly bracket; ignore var */
+			if (!evar_closed(buf, len, e))
+			{
+				/*
+				 * Missing right curly bracket: copy the "${" literally.
+				 * Don't stop expanding here; that would discard the
+				 * rest of the table, and if we're in the middle of
+				 * a name, leave it without its terminating null.
+				 */
+				xbuf_add_char(xbuf, '$');
+				xbuf_add_char(xbuf, '{');
+				continue;
+			}
 			term = buf[e];
 			buf[e++] = '\0';
 			evar = lgetenv_ext(&buf[i], xbuf->data, xbuf->end);
