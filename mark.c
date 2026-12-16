@@ -370,6 +370,12 @@ public void gomark(char c, int sline)
 	if (m == &marks[LASTMARK] && !mark_is_set(m))
 		cmark(m, curr_ifile, ch_zero(), jump_sline);
 
+	if (m->m_ifile == NULL_IFILE && !secure_allow(SF_EXAMINE))
+	{
+		/* Don't open a new file if "examine" is not allowed. */
+		error(LM(Command_not_available), NULL_PARG);
+		return;
+	}
 	mark_get_ifile(m);
 
 	/* Save scrpos; if it's LASTMARK it could change in edit_ifile. */

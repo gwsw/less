@@ -1190,7 +1190,8 @@ v715            Treat LESS_SHELL_LINES<=0 as 0; fix crash on bad mouse report;
                 metachars with single quotes not -" quotes; don't write bad
                 filename to history file; fix crash if tty returns error while
                 quitting; fix failed search on surrogate or high chars; fix
-                buffer overflow with unterminated ${...}.
+                buffer overflow with unterminated ${...}; ' cmd should not open
+                a new file if "examine" is disallowed.
 */
 
 char version[] = "715x";
