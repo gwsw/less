@@ -103,7 +103,7 @@ static size_t evar_match(constant char *str, constant char *pat)
 	size_t len = 0;
 	while (*pat != '\0')
 	{
-		if (*pat == '\\') ++pat;
+		if (*pat == '\\' && pat[1] != '\0') ++pat;
 		if (*str++ != *pat++) return 0;
 		++len;
 	}
