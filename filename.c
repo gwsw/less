@@ -744,6 +744,8 @@ public char * lglob(constant char *afilename)
 	char *qesc;
 	size_t len;
 
+	if (!secure_allow(SF_SHELL))
+		return (filename);
 	esc = get_meta_escape();
 	if (strlen(esc) == 0)
 		esc = "-";

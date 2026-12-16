@@ -1186,7 +1186,7 @@ v715            Treat LESS_SHELL_LINES<=0 as 0; fix crash on bad mouse report;
                 history file not created; make pipe command use $SHELL; don't
                 print raw control chars in ! and | cmds; with -R, don't send
                 unsafe escape sequences to terminal; safer create of history
-                file.
+                file; disallow "glob" if "shell" is disallowed.
 */
 
 char version[] = "715x";

@@ -3006,7 +3006,9 @@ the examine command (:e)
 .IP "glob"
 metacharacters such as * in filenames,
 .br
-and filename completion (TAB, \*^L)
+and filename completion (TAB, \*^L).
+.br
+(On some systems this feature is disabled if the "shell" feature is disabled.)
 .IP "history"
 history file
 .IP "lesskey"

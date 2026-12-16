@@ -243,6 +243,9 @@
 
 * When writing history file, remove temp file before creating it.
 
+* On systems that use a shell to glob files, disallow the "glob" feature
+  if the "shell" features is disallowed.
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710
