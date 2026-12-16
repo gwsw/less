@@ -1189,7 +1189,7 @@ v715            Treat LESS_SHELL_LINES<=0 as 0; fix crash on bad mouse report;
                 file; disallow "glob" if "shell" is disallowed; quote shell
                 metachars with single quotes not -" quotes; don't write bad
                 filename to history file; fix crash if tty returns error while
-                quitting.
+                quitting; fix failed search on surrogate or high chars.
 */
 
 char version[] = "715x";

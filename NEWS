@@ -254,6 +254,8 @@
 
 * Fix crash if tty returns error while quitting.
 
+* Fix failed search if line contains surrogate or non-Unicode chars.
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710
