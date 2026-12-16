@@ -1694,8 +1694,9 @@ public void commands(void)
 			/*
 			 * If an "extra" string was returned,
 			 * process it as a string of command characters.
+			 * (But the extra string for quit is the exit status.)
 			 */
-			if (extra != NULL)
+			if (extra != NULL && action != A_QUIT)
 				ungetsc_front(extra);
 		}
 		/*
