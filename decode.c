@@ -449,8 +449,7 @@ public void expand_cmd_tables(void)
 {
 	expand_cmd_table(list_fcmd_tables);
 	expand_cmd_table(list_ecmd_tables);
-	expand_cmd_table(list_var_tables);
-	expand_cmd_table(list_sysvar_tables);
+	/* Var tables don't have special keys, so we don't need to expand them. */
 }
 
 /*
