@@ -972,7 +972,7 @@ static int cmd_decode(struct tablelist *tlist, constant char *cmd, lbool anchore
 			break;
 		if (tmatch >= match_len)
 		{
-			if (tmatch == tcmdlen)
+			if (tmatch == tcmdlen && tcmdlen > 0)
 			{
 				/* (Last chars of) cmd matches this table entry. */
 				action = taction;
