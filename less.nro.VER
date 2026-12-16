@@ -671,7 +671,7 @@ On MS-DOS, Windows, and OS/2 systems, the shell is the normal command processor.
 Similar to the "!" command, 
 except that the command is expanded in the same way as prompt strings
 (see the PROMPTS section below).
-For example, the name of the current file would be given as "%f".
+For example, the name of the current file would be given as "%g".
 .IP "| <\fIm\fP> \fIshell-command\fP"
 <m> represents any mark character.
 Pipes a section of the input file to the given shell command.
