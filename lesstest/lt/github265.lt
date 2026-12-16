@@ -30,6 +30,7 @@ E "LESS" "R"
 E "LESSCHARSET" "utf8"
 E "LANG" "C"
 E "LC_CTYPE" "en_US.UTF-8"
+E "LC_COLLATE" "en_US.UTF-8"
 T "github265"
 A "github265"
 F "github265" 33

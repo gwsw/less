@@ -28,6 +28,7 @@ E "COLUMNS" "59"
 E "LINES" "14"
 E "LANG" "en_US.UTF-8"
 E "LC_CTYPE" "en_US.UTF-8"
+E "LC_COLLATE" "en_US.UTF-8"
 T "stcol"
 A "stcol"
 F "stcol" 196

@@ -30,6 +30,7 @@ E "LANG" "C"
 E "LESSCHARSET" ""
 E "LESS" ""
 E "LC_CTYPE" "en_US.UTF-8"
+E "LC_COLLATE" "en_US.UTF-8"
 T "search-hist"
 A "search-hist"
 F "search-hist" 49

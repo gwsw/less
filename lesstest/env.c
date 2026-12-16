@@ -73,7 +73,7 @@ void env_init(EnvBuf* env) {
 // Is a given env var name one which should be passed to less?
 static int is_less_env(const char* name, int name_len) {
 	static char* const less_names[] = {
-		"LESS*", "COLUMNS", "LINES", "LANG", "LC_CTYPE", "MORE", NULL
+		"LESS*", "COLUMNS", "LINES", "LANG", "LC_CTYPE", "LC_COLLATE", "MORE", NULL
 	};
 	char* const* n;
 	for (n = less_names; *n != NULL; ++n) {

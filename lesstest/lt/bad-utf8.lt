@@ -30,6 +30,7 @@ E "LESS" "S"
 E "LESSCHARSET" ""
 E "LANG" "en_US.UTF-8"
 E "LC_CTYPE" "en_US.UTF-8"
+E "LC_COLLATE" "en_US.UTF-8"
 T "bad-utf8"
 A "bad-utf8"
 F "bad-utf8" 1370

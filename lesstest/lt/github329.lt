@@ -30,6 +30,7 @@ E "LESS" "-+R"
 E "LESSCHARSET" "utf8"
 E "LANG" "C"
 E "LC_CTYPE" "en_US.UTF-8"
+E "LC_COLLATE" "en_US.UTF-8"
 T "github329"
 A "github329"
 F "github329" 26
