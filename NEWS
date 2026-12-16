@@ -246,6 +246,9 @@
 * On systems that use a shell to glob files, disallow the "glob" feature
   if the "shell" features is disallowed.
 
+* When running a shell command, use single quotes to quote shell
+  metachars, not the chars set by the -" option.
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710

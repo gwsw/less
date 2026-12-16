@@ -258,10 +258,9 @@ public char * shell_quoten(constant char *s, size_t slen)
 				*np++ = *s++;
 			} else if (must_quote(*s))
 			{
-				/* Surround the char with quotes. */
-				*np++ = openquote;
+				*np++ = '\'';
 				*np++ = *s++;
-				*np++ = closequote;
+				*np++ = '\'';
 			} else
 			{
 				/* Insert an escape char before the char. */
