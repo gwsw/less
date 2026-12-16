@@ -1760,6 +1760,36 @@ static void make_file_private(FILE *f)
 #endif
 }
 
+#if CMD_HISTORY
+/*
+ * Create a new temporary file for writing.
+ * The file must not already exist; in particular, we must not write
+ * through a symlink that someone else has placed at tempname.
+ */
+static FILE * create_tempfile(constant char *tempname)
+{
+#if defined(O_CREAT) && defined(O_EXCL)
+	int fd;
+	FILE *f;
+
+	/* Remove any leftover temp file (or symlink) from an earlier session. */
+	remove(tempname);
+	fd = open(tempname, O_WRONLY|O_CREAT|O_EXCL, 0600);
+	if (fd < 0)
+		return NULL;
+	f = fdopen(fd, "w");
+	if (f == NULL)
+	{
+		close(fd);
+		remove(tempname);
+	}
+	return f;
+#else
+	return fopen(tempname, "w");
+#endif
+}
+#endif /* CMD_HISTORY */
+
 /*
  * Does the history file need to be updated?
  */
@@ -1800,7 +1830,7 @@ public void save_cmdhist(void)
 	if (histname == NULL)
 		return;
 	tempname = make_tempname(histname);
-	fout = fopen(tempname, "w");
+	fout = create_tempfile(tempname);
 	if (fout != NULL)
 	{
 		make_file_private(fout);

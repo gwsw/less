@@ -1184,7 +1184,9 @@ v715            Treat LESS_SHELL_LINES<=0 as 0; fix crash on bad mouse report;
                 fix dup header lines after G in short file; fix '' putting file
                 at wrong position; make F update if file is truncated; fix
                 history file not created; make pipe command use $SHELL; don't
-                print raw control chars in ! and | cmds.
+                print raw control chars in ! and | cmds; with -R, don't send
+                unsafe escape sequences to terminal; safer create of history
+                file.
 */
 
 char version[] = "715x";

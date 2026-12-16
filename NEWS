@@ -238,6 +238,11 @@
 * Make display of shell command in ! and | commands print control chars
   in printable format (github #907).
 
+* With -R, don't send escape sequences other than CSI and OSC to the
+  terminal.
+
+* When writing history file, remove temp file before creating it.
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710
