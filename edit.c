@@ -344,8 +344,8 @@ static void close_altpipe(IFILE ifile)
 	FILE *altpipe = get_altpipe(ifile);
 	if (altpipe != NULL && !(ch_getflags() & CH_KEEPOPEN))
 	{
-		close_pipe(altpipe);
 		set_altpipe(ifile, NULL);
+		close_pipe(altpipe);
 	}
 }
 

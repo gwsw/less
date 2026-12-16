@@ -252,6 +252,8 @@
 * Don't write a filename to the history file if it is too long or
   contains a newline.
 
+* Fix crash if tty returns error while quitting.
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710

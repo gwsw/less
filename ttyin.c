@@ -40,6 +40,7 @@ public DWORD mouse_console_input_mode;
 public int tty;
 #endif
 extern int sigs;
+extern lbool quitting;
 #if LESSTEST
 public char *ttyin_name = NULL;
 public lbool is_lesstest(void)
@@ -255,6 +256,14 @@ public int getchr_timeout(unsigned long timeout_ms)
 		}
 		if (result == READ_INTR)
 			return (READ_INTR);
+		if (result <= 0 && quitting)
+		{
+			/*
+			 * The tty failed while we were already quitting.
+			 * Don't call quit recursively.
+			 */
+			return ('\n');
+		}
 		if (result == 0)
 		{
 			/*
