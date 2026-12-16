@@ -348,7 +348,7 @@ public lbool toggle_option(struct loption *o, lbool lower, constant char *s, int
 		return FALSE;
 	}
 
-	if (how_toggle == OPT_TOGGLE && (o->otype & O_NO_TOGGLE))
+	if (how_toggle != OPT_NO_TOGGLE && (o->otype & O_NO_TOGGLE))
 	{
 		parg.p_string = opt_desc(o);
 		error(LM(Cannot_change_the_X_option), &parg);

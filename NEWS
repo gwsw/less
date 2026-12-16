@@ -262,6 +262,9 @@
 * Don't allow ' command to open a new file if "examine" feature is
   disallowed.
 
+* Don't allow -! and -+ commands to toggle non-toggleable options
+  (github #910).
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710
