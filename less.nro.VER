@@ -1305,7 +1305,7 @@ lines may be separated by either newlines as usual, or by semicolons.
 A literal semicolon may be represented by a backslash followed by a semicolon.
 .IP
 Warning: certain environment variables such as 
-LESS, LESSSECURE, LESSCHARSET and others,
+LESS, LESSCHARSET and others,
 which are used early in startup, 
 cannot be set in a file specified by a command line option
 .RB ( \-\-lesskey\-src
@@ -3059,6 +3059,11 @@ If LESSSECURE is set, LESSSECURE_DISALLOW is ignored.
 If both LESSSECURE_ALLOW and LESSSECURE_DISALLOW are set,
 any features listed in both of them are disabled;
 that is, LESSSECURE_DISALLOW takes precedence over LESSSECURE_ALLOW.
+.PP
+LESSSECURE, LESSSECURE_ALLOW and LESSSECURE_DISALLOW should be
+set as actual environment variables, not in a
+.B lesskey
+file.
 .PP
 Less can also be compiled to be permanently in "secure" mode.
 In that case, all of the above features are disabled,
