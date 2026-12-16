@@ -1836,6 +1836,8 @@ static void col_vs_pos(POSITION linepos, mutable struct col_pos *cp, POSITION sa
 		if (cp->col >= 0 && col > cp->col && cw > 0) /* found the column we want */
 			break;
 	}
+	if (pansi != NULL)
+		ansi_done(pansi);
 	cp->col = col;
 	cp->pos = chpos;
 }
