@@ -1472,15 +1472,10 @@ static int do_append(LWCHAR ch, constant char *rep, POSITION pos)
 			overstrike = 0;
 	}
 
-	if (is_omit_char(ch))
+	if (utf_mode && is_omit_char(ch))
 	{
 		if (bs_mode == BS_CONTROL)
-		{
-			if (utf_mode)
-				STORE_STRING(prutfchar(ch), AT_BINARY, pos);
-			else
-				STORE_PRCHAR(ch, pos);
-		}
+			STORE_STRING(prutfchar(ch), AT_BINARY, pos);
 		return (0); /* omit the character. */
 	}
 	if (ch == '\t')
@@ -1779,8 +1774,8 @@ static int char_columns(LWCHAR ch, LWCHAR prev_ch, int col)
 	}
 	if ((!utf_mode || is_ascii_char(ch)) && control_char(ch))
 		return (int) strlen(prchar(ch));
-	if (is_omit_char(ch))
-		return (bs_mode == BS_CONTROL) ? (int) strlen(utf_mode ? prutfchar(ch) : prchar(ch)) : 0;
+	if (utf_mode && is_omit_char(ch))
+		return (bs_mode == BS_CONTROL) ? (int) strlen(prutfchar(ch)) : 0;
 	if (utf_mode && ctldisp != OPT_ON && is_ubin_char(ch))
 		return (int) strlen(prutfchar(ch));
 	return pwidth(ch, attr, prev_ch, attr);

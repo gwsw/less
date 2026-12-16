@@ -267,6 +267,8 @@
 
 * Fix crash with malformed termcap "cm" capability (github #911).
 
+* Fix omission of chars with a non-UTF-8 charset (github #912).
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710
