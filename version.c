@@ -1187,7 +1187,8 @@ v715            Treat LESS_SHELL_LINES<=0 as 0; fix crash on bad mouse report;
                 print raw control chars in ! and | cmds; with -R, don't send
                 unsafe escape sequences to terminal; safer create of history
                 file; disallow "glob" if "shell" is disallowed; quote shell
-                metachars with single quotes not -" quotes.
+                metachars with single quotes not -" quotes; don't write bad
+                filename to history file.
 */
 
 char version[] = "715x";
