@@ -1493,6 +1493,8 @@ static POSITION get_pipe_pos(constant char *mark_msg, constant char *line_msg, m
 	for (;;)
 	{
 		c = getcc();
+		if (sigs)
+			return NULL_POSITION;
 		if (spec_char != '\0' && c == spec_char)
 		{
 			*mark_char = c;

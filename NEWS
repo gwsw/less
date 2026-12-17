@@ -274,6 +274,8 @@
 
 * Fix shell-quoting of newline in filenames in csh.
 
+* Fix hang with ^C while entering pipe line number (github #915).
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710

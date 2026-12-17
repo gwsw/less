@@ -1195,7 +1195,7 @@ v715            Treat LESS_SHELL_LINES<=0 as 0; fix crash on bad mouse report;
                 toggle non-toggleable options; fix crash with bad "cm" cap;
                 fix omitted chars with non-UTF-8 charset; fix error using
                 LESSOPEN and tcsh on filename with !; fix shell-quoting of
-                newline in csh.
+                newline in csh; fix hang with ^C while entering pipe line number.
 */
 
 char version[] = "715x";
