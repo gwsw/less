@@ -1713,7 +1713,7 @@ static int search_range(POSITION pos, POSITION endpos, int search_type, int matc
 		/*
 		 * If any filters are in effect, ignore non-matching lines.
 		 */
-		if (filter_infos != NULL &&
+		if (is_filtering() &&
 		   ((search_type & SRCH_FIND_ALL) ||
 		     prep_startpos == NULL_POSITION ||
 		     linepos < prep_startpos || linepos >= prep_endpos)) {
