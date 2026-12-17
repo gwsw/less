@@ -355,9 +355,10 @@ static int ch_get(void)
 					 * zombie. This also reports any error status from the
 					 * child if -show-preproc-errors is enabled.
 					 */
-					close_pipe(get_altpipe(curr_ifile));
+					FILE *altpipe = get_altpipe(curr_ifile);
 					set_altpipe(curr_ifile, NULL);
 					ch_file = -1;
+					close_pipe(altpipe);
 				}
 			}
 			if (ignore_eoi || read_again)
