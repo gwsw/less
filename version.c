@@ -1196,10 +1196,10 @@ v715            Treat LESS_SHELL_LINES<=0 as 0; fix crash on bad mouse report;
                 fix omitted chars with non-UTF-8 charset; fix error using
                 LESSOPEN and tcsh on filename with !; fix shell-quoting of
                 newline in csh; fix hang with ^C while entering pipe line number;
-                fix sending disallowed OSC sequences to terminal; fix search
-                with UTF-8 chars in OSC 8 sequence; discard extra string after
-                running disallowed lesskey command; fix search in help while
-                filtering.
+                fix sending disallowed or large OSC sequences to terminal;
+                fix search with UTF-8 chars in OSC 8 sequence; discard extra
+                string after running disallowed lesskey command; fix search in
+                help while filtering.
 */
 
 char version[] = "715x";

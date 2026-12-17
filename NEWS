@@ -279,6 +279,9 @@
 * Fix sending disallowed OSC sequences to terminal if part of the
   normal OSC sequence is missing (github #916).
 
+* Fix sending disallowed OSC sequences to terminal if the OSC type
+  number is very large (github #920).
+
 * Fix search bug when UTF-8 chars are in an OSC 8 sequence (github #917).
 
 * After attempting to run lesskey command which is disallowed by LESSSECURE,

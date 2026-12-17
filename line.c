@@ -839,7 +839,10 @@ static ansi_state ansi_step2(struct ansi_state *pansi, LWCHAR ch, lbool content)
 		{
 			if (ckd_mul(&pansi->otype, pansi->otype, 10) ||
 			    ckd_add(&pansi->otype, pansi->otype, ch - '0'))
+			{
+				pansi->otype = UINT_MAX;
 				return osc_return(pansi, OSC_STRING, ANSI_MID);
+			}
 			return osc_return(pansi, OSC_TYPENUM, ANSI_MID);
 		}
 		if (ch == ';')
