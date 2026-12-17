@@ -848,7 +848,7 @@ static ansi_state ansi_step2(struct ansi_state *pansi, LWCHAR ch, lbool content)
 		if (IS_CSI_START(ch))
 			return osc_return(pansi, OSC_STRING_CSI, ANSI_MID);
 		if (ch == '\7')
-			return osc_return(pansi, OSC_END, ANSI_END);
+			return osc_return(pansi, OSC_END, valid_osc_type(pansi->otype, content) ? ANSI_END : ANSI_ERR);
 		return osc_return(pansi, OSC_STRING, ANSI_MID);
 	case OSC8_PARAMS:
 		if (ch == ';')

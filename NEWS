@@ -276,6 +276,9 @@
 
 * Fix hang with ^C while entering pipe line number (github #915).
 
+* Fix sending disallowed OSC sequences to terminal if part of the
+  normal OSC sequence is missing (github #916).
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710
