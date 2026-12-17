@@ -1194,7 +1194,8 @@ v715            Treat LESS_SHELL_LINES<=0 as 0; fix crash on bad mouse report;
                 a new file if "examine" is disallowed; -! and -+ should not
                 toggle non-toggleable options; fix crash with bad "cm" cap;
                 fix omitted chars with non-UTF-8 charset; fix error using
-                LESSOPEN and tcsh on filename with !.
+                LESSOPEN and tcsh on filename with !; fix shell-quoting of
+                newline in csh.
 */
 
 char version[] = "715x";

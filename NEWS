@@ -272,6 +272,8 @@
 * Fix error opening filename containing "!" using LESSOPEN with tcsh
   (github #914).
 
+* Fix shell-quoting of newline in filenames in csh.
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710

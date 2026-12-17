@@ -143,6 +143,24 @@ static lbool must_quote(char c)
 	return (c == '\n'); 
 }
 
+#if !MSDOS_COMPILER
+/*
+ * Is $SHELL a csh-family shell (csh, tcsh)?
+ */
+static lbool shell_is_csh(void)
+{
+	constant char *sh = lgetenv("SHELL");
+	constant char *base;
+	size_t len;
+
+	if (isnullenv(sh) || shell_coption() == NULL)
+		return FALSE; /* Commands are run by /bin/sh, not $SHELL. */
+	base = last_component(sh);
+	len = strlen(base);
+	return len >= 3 && strcmp(base + len - 3, "csh") == 0;
+}
+#endif
+
 /*
  * Insert a backslash before each metacharacter in a string.
  */
@@ -191,6 +209,7 @@ public char * shell_quoten(constant char *s, size_t slen)
 	constant char *esc = get_meta_escape();
 	size_t esclen = strlen(esc);
 	lbool have_quotes = FALSE;
+	lbool csh = shell_is_csh();
 
 	/*
 	 * Determine how big a string we need to allocate.
@@ -223,7 +242,7 @@ public char * shell_quoten(constant char *s, size_t slen)
 				use_quotes = TRUE;
 			} else if (must_quote(*p))
 			{
-				len += 3; /* open quote + char + close quote */
+				len += csh ? 4 : 3; /* open quote + [backslash] + char + close quote */
 			} else
 			{
 				/*
@@ -259,6 +278,12 @@ public char * shell_quoten(constant char *s, size_t slen)
 			} else if (must_quote(*s))
 			{
 				*np++ = '\'';
+				/*
+				 * In csh, a newline inside single quotes is an error.
+				 * It must be backslash-escaped inside the quotes.
+				 */
+				if (csh)
+					*np++ = '\\';
 				*np++ = *s++;
 				*np++ = '\'';
 			} else
