@@ -60,6 +60,7 @@ struct filestate {
 	BLOCKNUM block;
 	size_t offset;
 	POSITION fsize;
+	POSITION logpos; /* end of data already written to the log file */
 };
 
 #define ch_bufhead      thisfile->buflist.next
@@ -323,8 +324,13 @@ static int ch_get(void)
 		 */
 		if (secure_allow(SF_LOGFILE))
 		{
-			if (logfile >= 0 && n > 0)
-				write_logfile(&bp->data[bp->datasize], (size_t) n);
+			/* Write only data not already logged. */
+			if (logfile >= 0 && n > 0 && ch_fpos + n > thisfile->logpos)
+			{
+				size_t skip = (thisfile->logpos > ch_fpos) ? (size_t) (thisfile->logpos - ch_fpos) : 0;
+				write_logfile(&bp->data[bp->datasize + skip], (size_t) n - skip);
+				thisfile->logpos = ch_fpos + n;
+			}
 		}
 #endif
 
@@ -495,6 +501,7 @@ public void sync_logfile(void)
 			warned = TRUE;
 		}
 	}
+	thisfile->logpos = ch_fpos;
 }
 
 #endif
@@ -907,6 +914,7 @@ public void ch_init(int f, int flags, ssize_t nread)
 		thisfile->offset = 0;
 		thisfile->file = -1;
 		thisfile->fsize = NULL_POSITION;
+		thisfile->logpos = 0;
 		init_hashtbl();
 		/*
 		 * Try to seek; set CH_CANSEEK if it works.

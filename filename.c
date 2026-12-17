@@ -1157,9 +1157,11 @@ public lbool curr_ifile_changed(void)
 	less_stat_t st;
 	POSITION curr_pos = ch_tell();
 	int r = less_stat(get_filename(curr_ifile), &st);
+	/* The size of a CH_NOTRUSTSIZE (eg. /proc) file is meaningless. */
 	if (r == 0 && (st.st_ino != curr_ino ||
 		st.st_dev != curr_dev ||
-		(curr_pos != NULL_POSITION && st.st_size < curr_pos)))
+		(curr_pos != NULL_POSITION && !(ch_getflags() & CH_NOTRUSTSIZE) &&
+		 st.st_size < curr_pos)))
 		return (TRUE);
 #endif
 	return (FALSE);
