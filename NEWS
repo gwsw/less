@@ -279,6 +279,8 @@
 * Fix sending disallowed OSC sequences to terminal if part of the
   normal OSC sequence is missing (github #916).
 
+* Fix search bug when UTF-8 chars are in an OSC 8 sequence (github #917).
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710

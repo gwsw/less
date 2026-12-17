@@ -89,7 +89,7 @@ public void cvt_text(mutable char *odst, constant char *osrc, mutable int *chpos
 			{
 				if (ansi_step(pansi, ch) != ANSI_MID)
 					break;
-				ch = (LWCHAR) *src++; /* {{ would step_char work? }} */
+				ch = step_charc(&src, +1, src_end);
 			}
 			ansi_done(pansi);
 		} else
