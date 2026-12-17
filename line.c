@@ -313,6 +313,19 @@ static void pshift(size_t end)
 }
 
 /*
+ * Clear the leading bytes of the line buffer (before linebuf.print).
+ */
+static void clear_preprint(void)
+{
+	size_t i;
+	for (i = 0;  i < linebuf.print;  i++)
+	{
+		linebuf.buf[i] = '\0';
+		linebuf.attr[i] = 0;
+	}
+}
+
+/*
  * Rewind the line buffer.
  */
 public void prewind(lbool contig)
@@ -331,11 +344,8 @@ public void prewind(lbool contig)
 	}
 	linebuf.print = 6; /* big enough for longest UTF-8 sequence */
 	linebuf.pfx_end = 0;
-	for (linebuf.end = 0; linebuf.end < linebuf.print; linebuf.end++)
-	{
-		linebuf.buf[linebuf.end] = '\0';
-		linebuf.attr[linebuf.end] = 0;
-	}
+	clear_preprint();
+	linebuf.end = linebuf.print;
 
 	end_column = 0;
 	right_curr = 0;
@@ -472,6 +482,8 @@ public void plinestart(POSITION pos)
 			add_pfx(buf[i], use_color ? AT_COLOR_LINENUM : AT_BOLD);
 		add_pfx(' ', AT_NORMAL);
 	}
+	/* find_linenum or vlinenum may have overwritten pre-print in linebuf. */
+	clear_preprint();
 	/* Leave room for file content even in a narrow terminal. */
 	if (linebuf.pfx_end >= (size_t) sc_width)
 		linebuf.pfx_end = 0;
