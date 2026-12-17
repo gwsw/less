@@ -1110,6 +1110,26 @@ public void getcc_clear(void)
 }
 
 /*
+ * A command is not available (refused by LESSSECURE or not compiled in).
+ * Also discard the command's "extra" string, so it is not run as commands:
+ * for some commands (like shell or examine) it is the command's input,
+ * and for others it is commands that expect the refused one to have run.
+ * The extra string was pushed onto the front of the ungot list
+ * just before the command was executed, and nothing has been read since.
+ */
+static void command_not_available(constant char *extra)
+{
+	size_t n;
+
+	if (extra != NULL)
+	{
+		for (n = strlen(extra);  n > 0 && ungot != NULL;  n--)
+			(void) get_ungot(NULL);
+	}
+	error(LM(Command_not_available), NULL_PARG);
+}
+
+/*
  * Get command character.
  * The character normally comes from the keyboard,
  * but may come from ungotten characters
@@ -2080,7 +2100,7 @@ public void commands(void)
 				number = 1;
 			osc8_search(SRCH_FORW, NULL, (int) number);
 #else
-			error(LM(Command_not_available), NULL_PARG);
+			command_not_available(extra);
 #endif
 			break;
 
@@ -2091,7 +2111,7 @@ public void commands(void)
 				number = 1;
 			osc8_search(SRCH_BACK, NULL, (int) number);
 #else
-			error(LM(Command_not_available), NULL_PARG);
+			command_not_available(extra);
 #endif
 			break;
 
@@ -2104,7 +2124,7 @@ public void commands(void)
 				break;
 			}
 #endif
-			error(LM(Command_not_available), NULL_PARG);
+			command_not_available(extra);
 			break;
 
 		case A_OSC8_JUMP:
@@ -2112,7 +2132,7 @@ public void commands(void)
 			cmd_exec();
 			osc8_jump();
 #else
-			error(LM(Command_not_available), NULL_PARG);
+			command_not_available(extra);
 #endif
 			break;
 
@@ -2124,7 +2144,7 @@ public void commands(void)
 			c = getcc();
 			goto again;
 #else
-			error(LM(Command_not_available), NULL_PARG);
+			command_not_available(extra);
 			break;
 #endif
 
@@ -2203,7 +2223,7 @@ public void commands(void)
 				goto again;
 			}
 #endif
-			error(LM(Command_not_available), NULL_PARG);
+			command_not_available(extra);
 			break;
 			
 		case A_VISUAL:
@@ -2237,7 +2257,7 @@ public void commands(void)
 				break;
 			}
 #endif
-			error(LM(Command_not_available), NULL_PARG);
+			command_not_available(extra);
 			break;
 
 		case A_NEXT_FILE:
@@ -2306,7 +2326,7 @@ public void commands(void)
 					jump_loc(pos, jump_sline);
 			}
 #else
-			error(LM(Command_not_available), NULL_PARG);
+			command_not_available(extra);
 #endif
 			break;
 
@@ -2331,7 +2351,7 @@ public void commands(void)
 					jump_loc(pos, jump_sline);
 			}
 #else
-			error(LM(Command_not_available), NULL_PARG);
+			command_not_available(extra);
 #endif
 			break;
 
@@ -2417,7 +2437,7 @@ public void commands(void)
 				goto again;
 			}
 #endif
-			error(LM(Command_not_available), NULL_PARG);
+			command_not_available(extra);
 			break;
 
 		case A_SETMARK:
@@ -2511,7 +2531,7 @@ public void commands(void)
 				goto again;
 			}
 #endif
-			error(LM(Command_not_available), NULL_PARG);
+			command_not_available(extra);
 			break;
 
 		case A_B_BRACKET:

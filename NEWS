@@ -281,6 +281,9 @@
 
 * Fix search bug when UTF-8 chars are in an OSC 8 sequence (github #917).
 
+* After attempting to run lesskey command which is disallowed by LESSSECURE,
+  discard any "extra" string (github #918).
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710
