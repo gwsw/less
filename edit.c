@@ -485,10 +485,13 @@ public int edit_ifile(IFILE ifile)
 		 */
 		filename = get_filename(ifile);
 		altpipe = get_altpipe(ifile);
-		if (altpipe != NULL)
+		if (altpipe != NULL ||
+		    (strcmp(filename, "-") == 0 && get_filestate(ifile) != NULL))
 		{
 			/*
 			 * File is already open.
+			 * Standard input keeps its filestate even if its LESSOPEN
+			 * pipe was closed at EOF; don't run LESSOPEN on it again.
 			 * chflags and f are not used by ch_init if ifile has 
 			 * filestate which should be the case if we're here. 
 			 * Set them here to avoid uninitialized variable warnings.
