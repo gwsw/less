@@ -928,7 +928,7 @@ static int store_char(LWCHAR ch, int a, constant char *rep, POSITION pos)
 	int w;
 	size_t i;
 	size_t replen;
-	char cs;
+	char repbuf[MAX_UTF_CHAR_LEN];
 	int ov;
 	lbool need_shift;
 
@@ -993,13 +993,16 @@ static int store_char(LWCHAR ch, int a, constant char *rep, POSITION pos)
 
 	if (rep == NULL)
 	{
-		cs = (char) ch;
-		rep = &cs;
+		repbuf[0] = (char) ch;
 		replen = 1;
 	} else
 	{
-		replen = (size_t) utf_len(rep[0]); /*{{type-issue}}*/
+		replen = utf_mode ? (size_t) utf_len(rep[0]) : 1; /*{{type-issue}}*/
+		/* Make a copy since rep may point into linebuf (when overstriking),
+		 * which add_linebuf may change. */
+		memcpy(repbuf, rep, replen);
 	}
+	rep = repbuf;
 
 	if (cshift == hshift)
 	{
