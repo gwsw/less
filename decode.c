@@ -988,10 +988,14 @@ static int cmd_decode(struct tablelist *tlist, constant char *cmd, lbool anchore
 			match_len = tmatch;
 		}
 	}
+	/*
+	 * Read the rest of a mouse report, but don't act on it
+	 * if we're ignoring input (pasted text with --no-paste).
+	 */
 	if (action == A_X11MOUSE_IN)
-		action = x11mouse_action(FALSE);
+		action = x11mouse_action(is_ignoring_input(A_INVALID));
 	else if (action == A_X116MOUSE_IN)
-		action = x116mouse_action(FALSE);
+		action = x116mouse_action(is_ignoring_input(A_INVALID));
 	return action;
 }
 
