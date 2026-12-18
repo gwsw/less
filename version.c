@@ -1201,7 +1201,8 @@ v715  12/17/26  Treat LESS_SHELL_LINES<=0 as 0; fix crash on bad mouse report;
                 string after running disallowed lesskey command; fix search in
                 help while filtering; fix print raw escape sequence if
                 backspace follows zero-width char.
-v716            Fix incomplete log file using -o and --modelines.
+v716            Fix incomplete log file using -o and --modelines; fix search
+                in lines with backspace.
 */
 
 char version[] = "716x";

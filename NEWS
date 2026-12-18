@@ -294,6 +294,8 @@
 
 * Fix incomplete log file using -o and --modelines (github #922).
 
+* Fix search in lines containing backspace (github #924).
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710

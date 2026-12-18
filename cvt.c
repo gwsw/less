@@ -15,6 +15,7 @@
 #include "charset.h"
 
 extern int utf_mode;
+extern int ctldisp;
 
 /*
  * Get the length of a buffer needed to convert a string.
@@ -46,6 +47,47 @@ public int * cvt_alloc_chpos(size_t len)
 }
 
 /*
+ * Is ch displayed with zero width?
+ */
+static lbool cvt_zero_width(LWCHAR prev_ch, LWCHAR ch)
+{
+	if (!utf_mode || is_ascii_char(ch))
+		return (ch != '\t' && control_char(ch) && ctldisp == OPT_ON);
+	return (is_composing_char(ch) || is_combining_char(prev_ch, ch));
+}
+
+/*
+ * Delete the char before *pdst, and any zero-width chars that
+ * follow it, like a backspace does when the line is displayed.
+ * Return FALSE if that would delete a char before floor,
+ * which follows an escape sequence or a binary char.
+ * Such a backspace is displayed rather than processed.
+ */
+static lbool cvt_backc(char *odst, char **pdst, constant char *floor)
+{
+	char *p = *pdst;
+	LWCHAR ch;
+
+	if (p <= floor)
+		return FALSE;
+	ch = step_char(&p, -1, odst);
+	/* Skip back over zero-width chars to their base char. */
+	while (p > odst)
+	{
+		char *q = p;
+		LWCHAR prev_ch = step_char(&q, -1, odst);
+		if (!cvt_zero_width(prev_ch, ch))
+			break;
+		if (p <= floor)
+			return FALSE;
+		ch = prev_ch;
+		p = q;
+	}
+	*pdst = p;
+	return TRUE;
+}
+
+/*
  * Convert text.  Perform the transformations specified by ops.
  * Returns converted text in odst.  The original offset of each
  * odst character (when it was in osrc) is returned in the chpos array.
@@ -56,6 +98,7 @@ public void cvt_text(mutable char *odst, constant char *osrc, mutable int *chpos
 	constant char *src;
 	constant char *src_end;
 	LWCHAR ch;
+	char *bs_floor = odst; /* a backspace can't delete chars before this */
 
 	if (lenp != NULL)
 		src_end = osrc + *lenp;
@@ -75,13 +118,9 @@ public void cvt_text(mutable char *odst, constant char *osrc, mutable int *chpos
 			src = csrc + 1;
 			ch = (LWCHAR) (unsigned char) *csrc;
 		}
-		if ((ops & CVT_BS) && ch == '\b' && dst > odst)
+		if ((ops & CVT_BS) && ch == '\b' && cvt_backc(odst, &dst, bs_floor))
 		{
-			/* Delete backspace and preceding char. */
-			do {
-				dst--;
-			} while (dst > odst && utf_mode &&
-				!IS_ASCII_OCTET(*dst) && !IS_UTF8_LEAD(*dst));
+			/* Deleted backspace and preceding char. */
 		} else if ((ops & CVT_ANSI) && (pansi = ansi_start(ch)) != NULL)
 		{
 			/* Skip to end of ANSI escape sequence. */
@@ -92,13 +131,23 @@ public void cvt_text(mutable char *odst, constant char *osrc, mutable int *chpos
 				ch = step_charc(&src, +1, src_end);
 			}
 			ansi_done(pansi);
+			bs_floor = dst;
 		} else
 		{
 			/* Just copy the char to the destination buffer. */
 			char *cdst = dst;
+			lbool binary;
+			if (!utf_mode || is_ascii_char(ch))
+				binary = (ch != '\t' && control_char(ch) && ctldisp != OPT_ON);
+			else
+				binary = (src == csrc + 1) || /* invalid UTF-8 */
+				         (ctldisp != OPT_ON && is_ubin_char(ch));
 			if ((ops & CVT_TO_LC) && IS_UPPER(ch))
 				ch = TO_LOWER(ch);
 			put_wchar(&dst, ch);
+			if (binary)
+				/* Displayed as a printable string, which a backspace can't overstrike. */
+				bs_floor = dst;
 			/* Record the original position of the char. */
 			if (chpos != NULL)
 			{
