@@ -641,8 +641,6 @@ public int edit_ifile(IFILE ifile)
 	set_open(curr_ifile); /* File has been opened */
 	get_pos(curr_ifile, &initial_scrpos);
 	ch_init(f, chflags, nread);
-	if (is_tty)
-		check_modelines();
 
 	if (!(chflags & CH_HELPFILE))
 	{
@@ -672,6 +670,8 @@ public int edit_ifile(IFILE ifile)
 			ungetcc_end_command();
 		}
 	}
+	if (is_tty)
+		check_modelines();
 
 	flush();
 	read_error = FALSE;
