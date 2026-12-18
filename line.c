@@ -633,11 +633,15 @@ public int pwidth(LWCHAR ch, int a, LWCHAR prev_ch, int prev_a)
 
 /*
  * Delete to the previous base character in the line buffer.
+ * Return 0 if there is nothing to delete, or -1 if the previous
+ * base character is part of an escape sequence or binary char.
  */
 static int backc(void)
 {
 	LWCHAR ch;
 	char *p;
+	size_t save_end = linebuf.end;
+	int save_column = end_column;
 
 	if (linebuf.end == 0)
 		return (0);
@@ -649,6 +653,13 @@ static int backc(void)
 		LWCHAR prev_ch;
 		int width;
 		linebuf.end = ptr_diff(p, linebuf.buf);
+		if (linebuf.attr[linebuf.end] & (AT_ANSI|AT_BINARY))
+		{
+			/* Don't overstrike part of an escape sequence or binary char. */
+			linebuf.end = save_end;
+			end_column = save_column;
+			return (-1);
+		}
 		prev_ch = step_char(&p, -1, linebuf.buf);
 		width = pwidth(ch, linebuf.attr[linebuf.end], prev_ch, linebuf.attr[linebuf.end-1]);
 		end_column -= width;
@@ -1405,7 +1416,14 @@ static int store_bs(LWCHAR ch, constant char *rep, POSITION pos)
 	else if (proc_backspace == OPT_OFF && bs_mode == BS_NORMAL)
 		STORE_CHAR(ch, AT_NORMAL, NULL, pos);
 	else if (proc_backspace == OPT_ON || (bs_mode == BS_SPECIAL && proc_backspace == OPT_OFF))
+	{
 		overstrike = backc();
+		if (overstrike < 0)
+		{
+			overstrike = 0;
+			STORE_PRCHAR('\b', pos);
+		}
+	}
 	return 0;
 }
 

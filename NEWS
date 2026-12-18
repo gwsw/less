@@ -289,6 +289,9 @@
 
 * Fix search in help file while filtering (github #919).
 
+* Fix printing of unintended escape sequence if valid escape sequence is
+  followed by zero-width char and backspace (github #921).
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710
