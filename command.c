@@ -1104,23 +1104,24 @@ public void getcc_clear(void)
 }
 
 /*
- * A command is not available (refused by LESSSECURE or not compiled in).
- * Also discard the command's "extra" string, so it is not run as commands:
- * for some commands (like shell or examine) it is the command's input,
- * and for others it is commands that expect the refused one to have run.
- * The extra string was pushed onto the front of the ungot list
- * just before the command was executed, and nothing has been read since.
+ * A command is refused.
+ * Discard any pending ungotten chars (such as the command's "extra" string,
+ * an outer extra string or a +cmd), so they are not run as commands:
+ * they may be the refused command's input (as for shell or examine),
+ * or commands that expect the refused one to have run.
  */
-static void command_not_available(constant char *extra)
+static void command_refused(constant char *msg)
 {
-	size_t n;
+	getcc_clear();
+	error(msg, NULL_PARG);
+}
 
-	if (extra != NULL)
-	{
-		for (n = strlen(extra);  n > 0 && ungot != NULL;  n--)
-			(void) get_ungot(NULL);
-	}
-	error(LM(Command_not_available), NULL_PARG);
+/*
+ * A command is not available (refused by LESSSECURE or not compiled in).
+ */
+static void command_not_available(void)
+{
+	command_refused(LM(Command_not_available));
 }
 
 /*
@@ -2076,7 +2077,7 @@ public void commands(void)
 				number = 1;
 			osc8_search(SRCH_FORW, NULL, (int) number);
 #else
-			command_not_available(extra);
+			command_not_available();
 #endif
 			break;
 
@@ -2087,7 +2088,7 @@ public void commands(void)
 				number = 1;
 			osc8_search(SRCH_BACK, NULL, (int) number);
 #else
-			command_not_available(extra);
+			command_not_available();
 #endif
 			break;
 
@@ -2100,7 +2101,7 @@ public void commands(void)
 				break;
 			}
 #endif
-			command_not_available(extra);
+			command_not_available();
 			break;
 
 		case A_OSC8_JUMP:
@@ -2108,7 +2109,7 @@ public void commands(void)
 			cmd_exec();
 			osc8_jump();
 #else
-			command_not_available(extra);
+			command_not_available();
 #endif
 			break;
 
@@ -2120,7 +2121,7 @@ public void commands(void)
 			c = getcc();
 			goto again;
 #else
-			command_not_available(extra);
+			command_not_available();
 			break;
 #endif
 
@@ -2192,7 +2193,7 @@ public void commands(void)
 				goto again;
 			}
 #endif
-			command_not_available(extra);
+			command_not_available();
 			break;
 			
 		case A_VISUAL:
@@ -2226,7 +2227,7 @@ public void commands(void)
 				break;
 			}
 #endif
-			command_not_available(extra);
+			command_not_available();
 			break;
 
 		case A_NEXT_FILE:
@@ -2295,7 +2296,7 @@ public void commands(void)
 					jump_loc(pos, jump_sline);
 			}
 #else
-			command_not_available(extra);
+			command_not_available();
 #endif
 			break;
 
@@ -2320,7 +2321,7 @@ public void commands(void)
 					jump_loc(pos, jump_sline);
 			}
 #else
-			command_not_available(extra);
+			command_not_available();
 #endif
 			break;
 
@@ -2370,7 +2371,7 @@ public void commands(void)
 			msg = opt_toggle_disallowed(c);
 			if (msg != NULL)
 			{
-				error(msg, NULL_PARG);
+				command_refused(msg);
 				break;
 			}
 			goto again;
@@ -2406,7 +2407,7 @@ public void commands(void)
 				goto again;
 			}
 #endif
-			command_not_available(extra);
+			command_not_available();
 			break;
 
 		case A_SETMARK:
@@ -2500,7 +2501,7 @@ public void commands(void)
 				goto again;
 			}
 #endif
-			command_not_available(extra);
+			command_not_available();
 			break;
 
 		case A_B_BRACKET:
