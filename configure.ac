@@ -669,7 +669,13 @@ AH_TOP([
  * The value returned from tgetent on success.
  * Some HP-UX systems return 0 on success.
  */
+#ifdef __hpux
+#define TGETENT_OK  0
+#define TGETFLAG_OK  0
+#else
 #define TGETENT_OK  1
+#define TGETFLAG_OK 1
+#endif
 
 /*
  * HAVE_SYS_TYPES_H is 1 if your system has <sys/types.h>.

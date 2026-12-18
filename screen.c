@@ -804,7 +804,7 @@ static int ltgetflag(constant char *tiname, constant char *tcname)
 #if USE_TERMINFO
 	return tiname == NULL ? 0 : tigetflag(tiname);
 #else
-	return tcname == NULL ? 0 : tgetflag(tcname);
+	return tcname == NULL ? 0 : tgetflag(tcname) == TGETFLAG_OK;
 #endif
 }
 
