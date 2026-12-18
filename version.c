@@ -1143,7 +1143,7 @@ v713  11/19/26  Flush queued tty input on exit; add --no-underline-header;
 v714  11/23/26  Fix handling of various read/write errors; fix broken UTF-8
                 detection; fix SIGTSTP with LESSOPEN; fix cat mode with
                 --modelines.
-v715            Treat LESS_SHELL_LINES<=0 as 0; fix crash on bad mouse report;
+v715  12/17/26  Treat LESS_SHELL_LINES<=0 as 0; fix crash on bad mouse report;
                 fix int overflow with %W or %Q; fix zero divide with %Q;
                 fix buf overflow printing large negative number; fix search
                 with overstruck UTF-8 char; fix click on OSC8 links with double-
@@ -1203,4 +1203,4 @@ v715            Treat LESS_SHELL_LINES<=0 as 0; fix crash on bad mouse report;
                 backspace follows zero-width char.
 */
 
-char version[] = "715x";
+char version[] = "715";
