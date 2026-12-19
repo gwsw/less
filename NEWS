@@ -305,6 +305,8 @@
 
 * Fix search with soft hyphen (github #928).
 
+* Fix cases where --no-paste allows pasted chars past a newline.
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710

@@ -883,7 +883,7 @@ static int cmd_edit(char c, lbool stay_in_completion)
 		return (CC_OK);
 	case EC_START_PASTE:
 		if (no_paste)
-			pasting = TRUE;
+			start_pasting();
 		return (CC_OK);
 	case EC_END_PASTE:
 		stop_ignoring_input();

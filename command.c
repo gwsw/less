@@ -1448,6 +1448,20 @@ static int forw_loop(int action)
 }
 
 /*
+ * A paste has started in the command line (with --no-paste).
+ * The pasted text is accepted until a newline is pasted
+ * or the command ends.
+ */
+public void start_pasting(void)
+{
+	pasting = TRUE;
+#if HAVE_TIME
+	/* If the rest of the paste is ignored, time out from here. */
+	ignoring_input_time = get_time();
+#endif
+}
+
+/*
  * Ignore subsequent (pasted) input chars.
  */
 public void start_ignoring_input(void)
@@ -1478,7 +1492,11 @@ public lbool is_ignoring_input(int action)
 		stop_ignoring_input();
 #if HAVE_TIME
 	if (get_time() >= ignoring_input_time + MAX_PASTE_IGNORE_SEC)
+	{
+		/* Timed out; this char is not part of the paste. */
 		stop_ignoring_input();
+		return FALSE;
+	}
 #endif
 	/*
 	 * Don't ignore prefix chars so we can parse a full command
@@ -1686,6 +1704,13 @@ public void commands(void)
 				 * as line editing characters.
 				 */
 				char tbuf[2];
+				/*
+				 * If a paste started in a multichar command
+				 * which has ended (e.g. a ^G was pasted),
+				 * ignore the rest of the paste.
+				 */
+				if (pasting && !ignoring_input)
+					ignoring_input = TRUE;
 				tbuf[0] = c;
 				tbuf[1] = '\0';
 				action = fcmd_decode(tbuf, &extra);
@@ -1714,6 +1739,11 @@ public void commands(void)
 		case A_START_PASTE:
 			if (no_paste)
 				start_ignoring_input();
+			break;
+
+		case A_END_PASTE:
+			/* End of a paste that we weren't ignoring. */
+			stop_ignoring_input();
 			break;
 
 		case A_DIGIT:

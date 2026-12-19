@@ -1205,7 +1205,7 @@ v716            Fix incomplete log file using -o and --modelines; fix search
                 in lines with backspace; fix bad help display with -U; fix
                 bad display on unterminated escape sequence; fix corrupt log
                 file with -o, LESSOPEN and multiple files; fix search with
-                soft hyphen.
+                soft hyphen; fix --no-paste allowing chars past newline.
 */
 
 char version[] = "716x";
