@@ -367,7 +367,7 @@ static struct loption option[] =
 	{ 'K', &K__optname,
 		O_BOOL, OPT_OFF, &quit_on_intr, NULL,
 		{
-			LM_Dont_quit_if_end_of_file_on_first_screen,
+			LM_Interrupt_returns_to_prompt,
 			LM_Interrupt_exits_less,
 			LM_NULL
 		},
