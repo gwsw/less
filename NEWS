@@ -298,6 +298,8 @@
 
 * Fix bad help display if -U is set (github #925).
 
+* Fix bad display on unterminated escape sequence (github #926).
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710

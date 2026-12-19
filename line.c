@@ -326,6 +326,15 @@ static void clear_preprint(void)
 }
 
 /*
+ * Free the line_ansi structure.
+ */
+static void clear_line_ansi(void)
+{
+	ansi_done(line_ansi);
+	line_ansi = NULL;
+}
+
+/*
  * Rewind the line buffer.
  */
 public void prewind(lbool contig)
@@ -333,6 +342,11 @@ public void prewind(lbool contig)
 	int ax;
 
 	xbuf_reset(&shifted_ansi);
+	if (line_ansi != NULL)
+	{
+		/* Drop escape sequence left unfinished by previous line. */
+		clear_line_ansi();
+	}
 	if (contig)
 	{
 		if (linebuf.prev_end != 0)
@@ -1372,16 +1386,14 @@ static int store_ansi(LWCHAR ch, constant char *rep, POSITION pos)
 			curr_last_ansi = (curr_last_ansi + 1) % NUM_LAST_ANSIS;
 		}
 		xbuf_reset(&last_ansi);
-		ansi_done(line_ansi);
-		line_ansi = NULL;
+		clear_line_ansi();
 		/* After ending an OSC 8 sequence, resend the last SGR sequence to restore color. */
 		if (prev_ostate != OSC_START)
 			resend_last_ansi(pos);
 		break;
 	case ANSI_ERR:
 		remove_ansi();
-		ansi_done(line_ansi);
-		line_ansi = NULL;
+		clear_line_ansi();
 		break;
 	default:
 		break;
@@ -1572,8 +1584,7 @@ static void add_attr_normal(void)
 				linebuf.prev_end = linebuf.end;
 			break;
 		}
-		ansi_done(line_ansi);
-		line_ansi = NULL;
+		clear_line_ansi();
 	}
 	if (ctldisp != OPT_ONPLUS || !is_ansi_end('m'))
 		return;
@@ -1622,10 +1633,7 @@ public void pdone(lbool endline, lbool chopped, lbool forw, lbool full_pad)
 			 * it was discarded too.
 			 */
 			if (line_ansi != NULL)
-			{
-				ansi_done(line_ansi);
-				line_ansi = NULL;
-			}
+				clear_line_ansi();
 			in_osc8_link = right_in_osc8;
 		}
 		add_attr_normal();
