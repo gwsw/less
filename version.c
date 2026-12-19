@@ -1207,7 +1207,8 @@ v716            Fix incomplete log file using -o and --modelines; fix search
                 file with -o, LESSOPEN and multiple files; fix search with
                 soft hyphen; fix --no-paste allowing chars past newline;
                 fix --modelines not stopping after colon with vi colon set;
-                fix bad term_deinit if -F on short file doesn't exit.
+                fix bad term_deinit if -F on short file doesn't exit; make
+                toggling -R or --header redisplay highlights.
 */
 
 char version[] = "716x";
