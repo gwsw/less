@@ -260,6 +260,8 @@ public int get_cvt_ops(int search_type)
 		ops |= CVT_CRLF;
 	if (ctldisp == OPT_ONPLUS)
 		ops |= CVT_ANSI;
+	if (bs_mode != BS_CONTROL)
+		ops |= CVT_OMIT;
 	return (ops);
 }
 

@@ -303,6 +303,8 @@
 * Fix corrupt log file using -o with LESSOPEN and multiple files
   (github #927).
 
+* Fix search with soft hyphen (github #928).
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710

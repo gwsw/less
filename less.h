@@ -630,6 +630,7 @@ typedef enum {
 #define CVT_BS          02      /* Do backspace processing */
 #define CVT_CRLF        04      /* Remove CR after LF */
 #define CVT_ANSI        010     /* Remove ANSI escape sequences */
+#define CVT_OMIT        020     /* Remove chars omitted from the display */
 
 #if HAVE_TIME_T
 #define time_type       time_t

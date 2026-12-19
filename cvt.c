@@ -132,6 +132,9 @@ public void cvt_text(mutable char *odst, constant char *osrc, mutable int *chpos
 			}
 			ansi_done(pansi);
 			bs_floor = dst;
+		} else if ((ops & CVT_OMIT) && utf_mode && is_omit_char(ch))
+		{
+			; /* Omit char */
 		} else
 		{
 			/* Just copy the char to the destination buffer. */
@@ -141,7 +144,8 @@ public void cvt_text(mutable char *odst, constant char *osrc, mutable int *chpos
 				binary = (ch != '\t' && control_char(ch) && ctldisp != OPT_ON);
 			else
 				binary = (src == csrc + 1) || /* invalid UTF-8 */
-				         (ctldisp != OPT_ON && is_ubin_char(ch));
+				         (ctldisp != OPT_ON && is_ubin_char(ch)) ||
+				         is_omit_char(ch); /* not omitted, displayed as binary */
 			if ((ops & CVT_TO_LC) && IS_UPPER(ch))
 				ch = TO_LOWER(ch);
 			put_wchar(&dst, ch);
