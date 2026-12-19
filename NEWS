@@ -309,6 +309,9 @@
 
 * Fix --modelines not stopping after colon with vi:set (github #929).
 
+* Terminal not deinitialized if -F on short file doesn't exit
+  immediately (github #930).
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710

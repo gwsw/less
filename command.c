@@ -965,6 +965,16 @@ static void prompt(void)
 	    next_ifile(curr_ifile) == NULL_IFILE)
 		quit(QUIT_OK);
 	quit_if_one_screen = 0; /* only get one chance at this */
+	if (finish_term_init())
+	{
+		/* Repaint on the fully initialized screen. */
+		screen_trashed();
+		make_display();
+		if (hilite_target)
+			draw_target_attn(TRUE);
+		toppos = position(TOP);
+		bottompos = position(BOTTOM_PLUS_ONE);
+	}
 	if (first_cmd_at_prompt != NULL)
 	{
 		ungetsc(first_cmd_at_prompt);

@@ -2174,6 +2174,21 @@ public void term_init(void)
 }
 
 /*
+ * term_init skips part of the init (alternate screen, keypad, mouse,
+ * bracketed paste) if -F is expected to quit after the first screen.
+ * If less didn't quit, do the full init now.
+ * Return TRUE if the screen needs to be repainted.
+ */
+public lbool finish_term_init(void)
+{
+	if (!term_init_done || full_init_done || (quit_if_one_screen && one_screen))
+		return FALSE;
+	term_deinit();
+	term_init();
+	return TRUE;
+}
+
+/*
  * Deinitialize terminal
  */
 public void term_deinit(void)
