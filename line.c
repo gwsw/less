@@ -648,7 +648,9 @@ public int pwidth(LWCHAR ch, int a, LWCHAR prev_ch, int prev_a)
 /*
  * Delete to the previous base character in the line buffer.
  * Return 0 if there is nothing to delete, or -1 if the previous
- * base character is part of an escape sequence or binary char.
+ * base character is part of an escape sequence or binary char,
+ * or if there is no previous base character (only zero-width chars
+ * precede the end of the buffer).
  */
 static int backc(void)
 {
@@ -667,7 +669,8 @@ static int backc(void)
 		LWCHAR prev_ch;
 		int width;
 		linebuf.end = ptr_diff(p, linebuf.buf);
-		if (linebuf.attr[linebuf.end] & (AT_ANSI|AT_BINARY))
+		if ((linebuf.attr[linebuf.end] & (AT_ANSI|AT_BINARY)) ||
+		    (linebuf.end < linebuf.print && linebuf.buf[linebuf.end] == '\0'))
 		{
 			/* Don't overstrike part of an escape sequence or binary char. */
 			linebuf.end = save_end;

@@ -60,7 +60,8 @@ static lbool cvt_zero_width(LWCHAR prev_ch, LWCHAR ch)
  * Delete the char before *pdst, and any zero-width chars that
  * follow it, like a backspace does when the line is displayed.
  * Return FALSE if that would delete a char before floor,
- * which follows an escape sequence or a binary char.
+ * which follows an escape sequence or a binary char,
+ * or if there is no base char (only zero-width chars precede *pdst).
  * Such a backspace is displayed rather than processed.
  */
 static lbool cvt_backc(char *odst, char **pdst, constant char *floor)
@@ -83,6 +84,8 @@ static lbool cvt_backc(char *odst, char **pdst, constant char *floor)
 		ch = prev_ch;
 		p = q;
 	}
+	if (p == odst && cvt_zero_width(0, ch))
+		return FALSE;
 	*pdst = p;
 	return TRUE;
 }
