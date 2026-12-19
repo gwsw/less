@@ -61,6 +61,7 @@ struct filestate {
 	size_t offset;
 	POSITION fsize;
 	POSITION logpos; /* end of data already written to the log file */
+	int ungotchar; /* char to return before reading the file, or -1 */
 };
 
 #define ch_bufhead      thisfile->buflist.next
@@ -117,8 +118,6 @@ struct filestate {
 	thisfile->hashtbl[h].hnext = (bn);
 
 static struct filestate *thisfile;
-static unsigned char ch_ungotchar;
-static lbool ch_have_ungotchar = FALSE;
 static int maxbufs = -1;
 
 extern int autobuf;
@@ -281,11 +280,11 @@ static int ch_get(void)
 		 * If we read less than a full block, that's ok.
 		 * We use partial block and pick up the rest next time.
 		 */
-		if (ch_have_ungotchar)
+		if (thisfile->ungotchar >= 0)
 		{
-			bp->data[bp->datasize] = ch_ungotchar;
+			bp->data[bp->datasize] = (unsigned char) thisfile->ungotchar;
 			n = 1;
-			ch_have_ungotchar = FALSE;
+			thisfile->ungotchar = -1;
 		} else if (ch_flags & CH_HELPFILE)
 		{
 			bp->data[bp->datasize] = (unsigned char) help_data[ch_fpos];
@@ -427,23 +426,6 @@ static int ch_get(void)
 		 */
 	}
 	return (bp->data[ch_offset]);
-}
-
-/*
- * ch_ungetchar is a rather kludgy and limited way to push 
- * a single char onto an input file descriptor.
- */
-public void ch_ungetchar(int c)
-{
-	if (c < 0)
-		ch_have_ungotchar = FALSE;
-	else
-	{
-		if (ch_have_ungotchar)
-			error(LM(ch_ungetchar_overrun), NULL_PARG);
-		ch_ungotchar = (unsigned char) c;
-		ch_have_ungotchar = TRUE;
-	}
 }
 
 #if LOGFILE
@@ -901,8 +883,10 @@ public void ch_set_eof(void)
 
 /*
  * Initialize file state for a new file.
+ * If ungotchar >= 0, it was already read from f (by open_altfile),
+ * and is returned as the first char of the file.
  */
-public void ch_init(int f, int flags, ssize_t nread)
+public void ch_init(int f, int flags, ssize_t nread, int ungotchar)
 {
 	/*
 	 * See if we already have a filestate for this file.
@@ -924,6 +908,7 @@ public void ch_init(int f, int flags, ssize_t nread)
 		thisfile->file = -1;
 		thisfile->fsize = NULL_POSITION;
 		thisfile->logpos = 0;
+		thisfile->ungotchar = -1;
 		init_hashtbl();
 		/*
 		 * Try to seek; set CH_CANSEEK if it works.
@@ -934,6 +919,8 @@ public void ch_init(int f, int flags, ssize_t nread)
 	}
 	if (thisfile->file == -1)
 		thisfile->file = f;
+	if (ungotchar >= 0)
+		thisfile->ungotchar = ungotchar;
 
 	/*
 	 * Figure out the size of the file, if we can.

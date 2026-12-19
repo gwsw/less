@@ -300,6 +300,9 @@
 
 * Fix bad display on unterminated escape sequence (github #926).
 
+* Fix corrupt log file using -o with LESSOPEN and multiple files
+  (github #927).
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710

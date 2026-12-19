@@ -895,9 +895,12 @@ static int num_pct_s(constant char *lessopen)
 /*
  * See if we should open a "replacement file" 
  * instead of the file we're about to open.
+ * If the replacement is a pipe, *pungotchar is set to the first char,
+ * which has already been read from it; otherwise it is set to -1.
  */
-public char * open_altfile(constant char *filename, int *pf, FILE **pfd)
+public char * open_altfile(constant char *filename, int *pf, FILE **pfd, int *pungotchar)
 {
+	*pungotchar = -1;
 #if !HAVE_POPEN
 	return (NULL);
 #else
@@ -914,7 +917,6 @@ public char * open_altfile(constant char *filename, int *pf, FILE **pfd)
 		return (NULL);
 	if (!use_lessopen)
 		return (NULL);
-	ch_ungetchar(-1);
 	if ((lessopen = lgetenv("LESSOPEN")) == NULL)
 		return (NULL);
 	while (*lessopen == '|')
@@ -1007,7 +1009,7 @@ public char * open_altfile(constant char *filename, int *pf, FILE **pfd)
 			return (NULL);
 		}
 		/* Alt pipe contains data, so use it. */
-		ch_ungetchar(c);
+		*pungotchar = c;
 		*pfd = fd;
 		*pf = f;
 		return (save("-"));

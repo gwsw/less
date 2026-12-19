@@ -518,6 +518,7 @@ public int edit_ifile(IFILE ifile)
 	char *p;
 	PARG parg;
 	ssize_t nread = 0;
+	int ungotchar = -1;
 
 	if (ifile == curr_ifile)
 	{
@@ -556,7 +557,7 @@ public int edit_ifile(IFILE ifile)
 				strcmp(filename, FAKE_EMPTYFILE) == 0)
 				alt_filename = NULL;
 			else
-				alt_filename = open_altfile(filename, &f, &altpipe);
+				alt_filename = open_altfile(filename, &f, &altpipe, &ungotchar);
 
 			open_filename = (alt_filename != NULL) ? alt_filename : filename;
 
@@ -692,7 +693,7 @@ public int edit_ifile(IFILE ifile)
 	set_altpipe(curr_ifile, altpipe);
 	set_open(curr_ifile); /* File has been opened */
 	get_pos(curr_ifile, &initial_scrpos);
-	ch_init(f, chflags, nread);
+	ch_init(f, chflags, nread, ungotchar);
 	if (chflags & CH_HELPFILE)
 		start_help(was_curr_ifile);
 	else
