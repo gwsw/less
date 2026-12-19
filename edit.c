@@ -269,7 +269,12 @@ static void check_modelines(void)
  */
 static void start_help(IFILE ifile)
 {
-	help_from_ifile = ifile;
+	/*
+	 * If ifile is NULL_IFILE, help may be being reopened after
+	 * end_help(NULL_IFILE); keep the file help was invoked from.
+	 */
+	if (ifile != NULL_IFILE)
+		help_from_ifile = ifile;
 	save_hshift = hshift;
 	hshift = 0;
 	save_bs_mode = bs_mode;
@@ -286,6 +291,11 @@ static void end_help(IFILE ifile)
 {
 	bs_mode = save_bs_mode;
 	proc_backspace = save_proc_backspace;
+	if (ifile == NULL_IFILE)
+	{
+		hshift = save_hshift;
+		return;
+	}
 	/*
 	 * Restore the horizontal shift only if we're returning
 	 * to the file from which help was invoked.
@@ -667,6 +677,8 @@ public int edit_ifile(IFILE ifile)
 		 *  you're supposed to have saved curr_ifile yourself,
 		 *  and you'll restore it if necessary.)
 		 */
+		if (was_helpfile)
+			end_help(NULL_IFILE);
 		return (0);
 	}
 
