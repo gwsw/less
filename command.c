@@ -1455,10 +1455,6 @@ static int forw_loop(int action)
 public void start_pasting(void)
 {
 	pasting = TRUE;
-#if HAVE_TIME
-	/* If the rest of the paste is ignored, time out from here. */
-	ignoring_input_time = get_time();
-#endif
 }
 
 /*
@@ -1599,6 +1595,14 @@ public void commands(void)
 
 	for (;;)
 	{
+		/*
+		 * If a paste started in a multichar command
+		 * which has ended (e.g. a ^G was pasted),
+		 * ignore the rest of the paste.
+		 * Start the timeout now, when the command ended.
+		 */
+		if (pasting && !ignoring_input)
+			start_ignoring_input();
 		clear_mca();
 		cmd_accept();
 		number = 0;
@@ -1704,13 +1708,6 @@ public void commands(void)
 				 * as line editing characters.
 				 */
 				char tbuf[2];
-				/*
-				 * If a paste started in a multichar command
-				 * which has ended (e.g. a ^G was pasted),
-				 * ignore the rest of the paste.
-				 */
-				if (pasting && !ignoring_input)
-					ignoring_input = TRUE;
 				tbuf[0] = c;
 				tbuf[1] = '\0';
 				action = fcmd_decode(tbuf, &extra);
