@@ -87,6 +87,7 @@ static int attr_swidth(int a);
 static int attr_ewidth(int a);
 static int do_append(LWCHAR ch, constant char *rep, POSITION pos);
 static void resend_last_ansi(POSITION pos);
+static int store_ansi(LWCHAR ch, constant char *rep, POSITION pos);
 
 extern int sigs;
 extern int bs_mode;
@@ -704,6 +705,15 @@ public void loadc(void)
 {
 	linebuf.end = saved_line_end;
 	end_column = saved_end_column;
+	if (line_ansi != NULL)
+	{
+		/*
+		 * savec is never called inside an escape sequence, so a sequence in
+		 * progress started after the saved position and has just been discarded.
+		 */
+		in_osc8_link = line_ansi->in_osc8_link_before;
+		clear_line_ansi();
+	}
 }
 
 /*
@@ -1206,8 +1216,15 @@ static int flush_mbc_buf(POSITION pos)
 	int i;
 
 	for (i = 0; i < mbc_buf_index; i++)
-		if (store_prchar((LWCHAR) (unsigned char) mbc_buf[i], pos))
+	{
+		LWCHAR ch = (LWCHAR) (unsigned char) mbc_buf[i];
+		if (line_ansi != NULL)
+		{
+			/* Don't store printable representation inside escape sequence. */
+			store_ansi(ch, NULL, pos);
+		} else if (store_prchar(ch, pos))
 			return mbc_buf_index - i;
+	}
 	return 0;
 }
 
@@ -1357,6 +1374,9 @@ static void remove_ansi(void)
 			break;
 	} while (p > start);
 	*end = ptr_diff(p, start);
+	/* Never back up into the area before linebuf.print. */
+	if (end == &linebuf.end && linebuf.end < linebuf.print)
+		linebuf.end = linebuf.print;
 	xbuf_reset(&last_ansi);
 }
 
