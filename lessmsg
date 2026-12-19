@@ -42,7 +42,6 @@ invalid_chardef invalid chardef
 chardef_longer_than_256 chardef longer than 256
 invalid_charset_name invalid charset name
 seek_error seek error
-ch_ungetchar_overrun ch_ungetchar overrun
 Finishing_logfile Finishing logfile
 log_file_is_incomplete Warning: log file is incomplete
 seek_error_to_0 seek error to 0
@@ -391,3 +390,4 @@ Cannot_use_dash_plus Cannot use -+ syntax on string-valued option %s
 # Keep them here to avoid warnings when reading an old lessmsg file.
 Mark_not_set 
 Mark_not_in_current_file 
+ch_ungetchar_overrun 
