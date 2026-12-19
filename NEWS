@@ -307,6 +307,8 @@
 
 * Fix cases where --no-paste allows pasted chars past a newline.
 
+* Fix --modelines not stopping after colon with vi:set (github #929).
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710

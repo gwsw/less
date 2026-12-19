@@ -207,6 +207,8 @@ static void modeline_options(constant char *str, char end_char)
 		opt_len = modeline_option_len(str);
 		modeline_option(str, opt_len);
 		str += opt_len;
+		if (*str == end_char)
+			break;
 		if (*str != '\0')
 			str += 1; /* skip past the separator */
 	}
