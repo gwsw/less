@@ -12,6 +12,7 @@
 #include <termios.h>
 #include <termcap.h>
 #include <sys/ioctl.h>
+#include <defines.h>
 #include "lesstest.h"
 
 TermInfo terminfo;
@@ -108,7 +109,7 @@ int setup_term(void) {
 	static char sbuf[4096];
 	char* term = getenv("TERM");
 	if (term == NULL) term = "dumb";
-	if (tgetent(termbuf, term) <= 0) {
+	if (tgetent(termbuf, term) != TGETENT_OK) {
 		fprintf(stderr, "cannot setup terminal %s\n", term);
 		return 0;
 	}
