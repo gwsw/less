@@ -207,6 +207,32 @@ if test "$have_terminfo" = yes; then
   AC_DEFINE(HAVE_TERMINFO) AC_MSG_RESULT(yes) ; else AC_MSG_RESULT(no)
 fi
 
+# Check what tgetent()/tgetflag() return for success.  Normally tgetent()
+# returns 1 on success, and tgetflag() returns 1 when a capability is
+# present and true.  Some termcap-compatibility libraries return 0
+# instead (reported on HP-UX 11; HP-UX 9 and 10 use the normal
+# convention, so this must not be assumed from the OS name alone).
+AC_MSG_CHECKING(whether tgetent()/tgetflag() use the standard return convention)
+AC_RUN_IFELSE([AC_LANG_SOURCE([[
+$include_termcap_h
+int main() {
+    char buf[2048];
+    int unknown, known;
+    unknown = tgetent(buf, "thisterminaldoesnotexist12345");
+    known = tgetent(buf, "dumb");
+    /* Standard: known is nonzero (1), unknown is 0 or negative.
+     * Inverted (HP-UX 11): known is 0, unknown is nonzero.  */
+    if (known == 0 && unknown != 0)
+        return 1;
+    return 0;
+}
+]])],
+  [tgetent_ok=1; AC_MSG_RESULT(yes)],
+  [tgetent_ok=0; AC_MSG_RESULT([no, inverted])],
+  [tgetent_ok=1; AC_MSG_RESULT([yes, assumed (cross-compiling)])])
+AC_DEFINE_UNQUOTED(TGETENT_OK, $tgetent_ok)
+AC_DEFINE_UNQUOTED(TGETFLAG_OK, $tgetent_ok)
+
 fi
 
 # Autoheader templates for symbols defined later by AC_DEFINE.
@@ -264,6 +290,13 @@ AH_TEMPLATE([HAVE_SIGSETJMP],
 	[Define HAVE_SIGSETJMP if you have sigsetjmp and siglongjmp.])
 AH_TEMPLATE([HAVE_TERMINFO],
 	[Define HAVE_TERMINFO if you have the terminfo library.])
+AH_TEMPLATE([TGETENT_OK],
+	[The value returned from tgetent() on success.  Usually 1, but
+	 some termcap-compatibility libraries (seen on HP-UX 11) return 0.])
+AH_TEMPLATE([TGETFLAG_OK],
+	[The value returned from tgetflag() when the capability is present
+	 and true.  Usually 1, but some termcap-compatibility libraries
+	 (seen on HP-UX 11) return 0; see TGETENT_OK.])
 AH_TEMPLATE([HAVE_TPARM2],
 	[Define HAVE_TPARM2 if your terminfo library supports tparm with 2 parameters.])
 AH_TEMPLATE([HAVE_TPARM8],
@@ -664,12 +697,6 @@ AH_TOP([
 #endif
 
 /* Settings always true on Unix.  */
-
-/*
- * The value returned from tgetent on success.
- * Some HP-UX systems return 0 on success.
- */
-#define TGETENT_OK  1
 
 /*
  * HAVE_SYS_TYPES_H is 1 if your system has <sys/types.h>.
