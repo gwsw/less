@@ -314,6 +314,8 @@
 
 * Toggling -R or --header should redisplay highlights (github #931).
 
+* Window resize while waiting for data shouldn't abort search (github #933).
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710

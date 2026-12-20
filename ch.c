@@ -394,7 +394,8 @@ static int ch_get(void)
 				screen_trashed_num(3);
 				return (EOI);
 			}
-			if (sigs)
+			if (ABORT_SIGS() || (ignore_eoi && sigs))
+				/* Abort or SIGWINCH during F mode. */
 				return (EOI);
 			if (read_pipe_at_eof)
 				/* No new data; we are still at EOF on the pipe. */
