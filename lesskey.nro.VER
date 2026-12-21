@@ -60,11 +60,14 @@ The input file consists of one or more
 .IR sections .
 Each section starts with a line that identifies the type of section.
 Possible sections are:
-.IP #command
+.TP
+#command
 Customizes command key bindings.
-.IP #line\-edit
+.TP
+#line\-edit
 Customizes line-editing key bindings.
-.IP #env
+.TP
+#env
 Defines environment variables.
 .PP
 Blank lines are ignored.
