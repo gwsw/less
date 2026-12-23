@@ -24,6 +24,9 @@
 
 * Add --no-underline-header option (github #841).
 
+* Read LESSSECURE, LESSSECURE_ALLOW and LESSSECURE_DISALLOW from
+  environment only, not from a lesskey file.
+
 * Implement INSERT mode on command line.
 
 * Add support for shift-INSERT and ctrl-INSERT in lesskey.
@@ -32,8 +35,6 @@
 
 * Add new mark characters ',' for middle line, '_' for target line,
   and '@' for last search match (github #790).
-
-* Add '+' prefix for LESSSECURE_ALLOW (github #845).
 
 * Improve behavior if ESC is mapped via lesskey (github #83).
 

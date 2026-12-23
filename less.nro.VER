@@ -3037,21 +3037,14 @@ use of tags files
 .RB "(" "\-t" ")"
 .PP
 The LESSSECURE_ALLOW environment variable can be set to a comma-separated list
-of names of features which are selectively enabled.
+of names of features which are selectively enabled;
+any features which are not in the list are disabled.
 Each feature name is the first word in each line in the above list.
 A feature name may be abbreviated as long as the abbreviation is unambiguous.
-Features not listed in LESSSECURE_ALLOW are handled differently depending
-on whether the LESSSECURE_ALLOW value is prefixed with a plus sign (+).
-If no plus sign is present, unlisted features are disabled,
-regardless of the value of LESSSECURE.
-If a plus sign is present, unlisted features are disabled if
-LESSSECURE is set to 1, or enabled if LESSECURE is not set.
-For example, if LESSSECURE_ALLOW were set to "+hist,edit"
-and LESSSECURE were set to 1,
+For example, if LESSSECURE_ALLOW were set to "hist,edit",
 all of the above features would be disabled 
 except for history files and the edit command.
-The same would be true if LESSSECURE_ALLOW were set to "hist,edit",
-regardless of the value of LESSSECURE.
+If LESSSECURE_ALLOW is set, LESSSECURE is ignored.
 .PP
 The LESSSECURE_DISALLOW environment variable can be set to a comma-separated list
 of names of features which are selectively disabled.
@@ -3064,6 +3057,13 @@ LESSSECURE, LESSSECURE_ALLOW and LESSSECURE_DISALLOW should be
 set as actual environment variables, not in a
 .B lesskey
 file.
+.PP
+The three variables LESSECURE, LESSSECURE_ALLOW and LESSSECURE_DISALLOW
+must be set as actual environment variables, not in a
+.B lesskey
+file.
+Note that in order to safely enable fully secure mode,
+LESSSECURE should be set to 1 and LESSSECURE_ALLOW should be unset.
 .PP
 Less can also be compiled to be permanently in "secure" mode.
 In that case, all of the above features are disabled,
@@ -3259,10 +3259,13 @@ List of characters which are considered "metacharacters" by the shell.
 Prefix which less will add before each metacharacter in a
 command sent to the shell (default "\e").
 .IP LESSNOCONFIG
-If set to "\-", all environment variables except TERM are ignored
+If set to "\-", all environment variables except TERM, LESSSECURE,
+LESSSECURE_ALLOW and LESSSECURE_DISALLOW are ignored
 (treated as if they were not set).
 If set to a comma-separated list of environment variable names,
-all environment variables except TERM and those in the list are ignored.
+all environment variables except TERM, LESSSECURE,
+LESSSECURE_ALLOW, LESSSECURE_DISALLOW
+and those in the list are ignored.
 In either case (if set to any non-empty value), all
 .B lesskey
 files are also ignored.
