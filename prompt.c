@@ -66,6 +66,7 @@ public char *wproto;
 static char message[PROMPT_SIZE];
 static char *mp;
 static int longest_line;
+static lbool quote_failed; /* a shell-escaped expansion could not be quoted */
 
 /*
  * Initialize the prompt prototype strings.
@@ -343,7 +344,10 @@ static void protochar(char c, int where)
 		fn = get_filename(curr_ifile);
 		s = shell_quote(fn);
 		if (s == NULL)
+		{
+			quote_failed = TRUE;
 			ap_quest();
+		}
 		else
 		{
 			/*
@@ -363,7 +367,10 @@ static void protochar(char c, int where)
 	case 'G': /* Shell-escaped last component of file name */
 		s = shell_quote(last_component(get_filename(curr_ifile)));
 		if (s == NULL)
+		{
+			quote_failed = TRUE;
 			ap_quest();
+		}
 		else
 		{
 			ap_str(s);
@@ -459,7 +466,10 @@ static void protochar(char c, int where)
 		{
 			s = shell_quote(get_filename(h));
 			if (s == NULL)
+			{
+				quote_failed = TRUE;
 				ap_quest();
+			}
 			else
 			{
 				ap_str(s);
@@ -565,6 +575,7 @@ public constant char * pr_expand(constant char *proto)
 	char c;
 	int where;
 
+	quote_failed = FALSE;
 	if (*proto == '\0')
 		return ("");
 
@@ -614,6 +625,21 @@ public constant char * pr_expand(constant char *proto)
 	if (mp == message)
 		return ("");
 	return (message);
+}
+
+/*
+ * Expand a prototype string that will be run as a shell command.
+ * If a filename could not be quoted, report error and return NULL.
+ */
+public constant char * pr_expand_cmd(constant char *proto)
+{
+	constant char *cmd = pr_expand(proto);
+	if (quote_failed)
+	{
+		error(LM(Cannot_quote_filename), NULL_PARG);
+		return (NULL);
+	}
+	return (cmd);
 }
 
 /*

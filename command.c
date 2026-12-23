@@ -339,12 +339,15 @@ static void exec_mca(void)
 		lsystem(shellcmd == NULL ? "" : shellcmd, done_msg);
 		break; }
 	case A_PSHELL: {
+		constant char *cmd;
 		constant char *done_msg = (*cbuf == CONTROL('P')) ? NULL : LM(hash_done);
 		if (done_msg == NULL)
 			++cbuf;
 		if (!secure_allow(SF_SHELL))
 			break;
-		lsystem(pr_expand(cbuf), done_msg);
+		cmd = pr_expand_cmd(cbuf);
+		if (cmd != NULL)
+			lsystem(cmd, done_msg);
 		break; }
 #endif
 #if PIPEC
@@ -2260,7 +2263,11 @@ public void commands(void)
 				 */
 				make_display();
 				cmd_exec();
-				lsystem(pr_expand(editproto), NULL);
+				{
+					constant char *cmd = pr_expand_cmd(editproto);
+					if (cmd != NULL)
+						lsystem(cmd, NULL);
+				}
 				break;
 			}
 #endif

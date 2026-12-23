@@ -69,6 +69,7 @@ command_may_not_work_correctly_with_LESSOPEN Warning: command may not work corre
 Command_not_available Command not available
 Examine Examine:\40
 Cannot_edit_standard_input Cannot edit standard input
+Cannot_quote_filename Cannot quote filename
 This_file_was_viewed_via_LESSOPEN WARNING: This file was viewed via LESSOPEN
 No_next_file No next file
 No_X_next_file No %snext file
