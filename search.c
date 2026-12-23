@@ -251,6 +251,7 @@ public int get_cvt_ops(int search_type)
 	if (is_caseless && (search_type & SRCH_NO_REGEX))
 		ops |= CVT_TO_LC;
 #else
+	(void) search_type;
 	if (is_caseless)
 		ops |= CVT_TO_LC;
 #endif

@@ -315,14 +315,33 @@ static lbool match_pattern1(PATTERN_TYPE pattern, constant char *tpattern, const
 #if HAVE_GNU_REGEX
 	{
 		struct re_registers search_regs;
+		search_regs.num_regs = 0;
+		search_regs.start = search_regs.end = NULL;
 		pattern->not_bol = notbol;
 		pattern->regs_allocated = REGS_UNALLOCATED;
 		matched = re_search(pattern, line, line_len, line_off, line_len - line_off, &search_regs) >= 0;
 		if (matched)
 		{
-			*sp++ = line + search_regs.start[0];
-			*ep++ = line + search_regs.end[0];
+			int i;
+			int ecount = nsp-1;
+			if (ecount > (int) search_regs.num_regs)
+				ecount = (int) search_regs.num_regs;
+			if (ecount > (int) pattern->re_nsub + 1)
+				ecount = (int) pattern->re_nsub + 1;
+			for (i = 0;  i < ecount;  i++)
+			{
+				if (search_regs.start[i] < 0 || search_regs.end[i] < 0)
+				{
+					*sp++ = *ep++ = line;
+				} else
+				{
+					*sp++ = line + search_regs.start[i];
+					*ep++ = line + search_regs.end[i];
+				}
+			}
 		}
+		free(search_regs.start);
+		free(search_regs.end);
 	}
 #endif
 #if HAVE_POSIX_REGCOMP

@@ -1210,7 +1210,7 @@ v716  12/20/26  Fix incomplete log file using -o and --modelines; fix search
                 fix bad term_deinit if -F on short file doesn't exit; make
                 toggling -R or --header redisplay highlights; window resize
                 while waiting for data shouldn't abort search.
-v717            
+v717            fix subpattern matching with GNU regex library.
 */
 
 char version[] = "717x";
