@@ -1219,7 +1219,7 @@ v717            fix subpattern matching with GNU regex library; remove '+'
                 --proc-return; fix search match in header with filtering;
                 fix search hilite with ^N; fix missing slash on TAB if
                 directory name has metachars; fix overriding -# on command
-                line.
+                line; fix duplicate unquoting of -T file.
 */
 
 char version[] = "717x";

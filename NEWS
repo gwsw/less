@@ -342,6 +342,8 @@
 
 * Fix overriding -# on command line with shift count (github #945).
 
+* Fix duplicate unquoting of -T file.
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710
