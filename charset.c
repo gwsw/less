@@ -929,9 +929,10 @@ public lbool is_ubin_char(LWCHAR ch)
  */
 public lbool is_wide_char(LWCHAR ch)
 {
-	return is_in_table(ch, &user_wide_table) ||
-	       (is_in_table(ch, &wide_table) &&
-            not_user_defined(ch, &user_compose_table, &user_ubin_table, &user_omit_table));
+	if (is_in_table(ch, &user_wide_table)) return TRUE;
+	if (is_in_table(ch, &user_prt_table)) return FALSE;
+	return is_in_table(ch, &wide_table) &&
+	       not_user_defined(ch, &user_compose_table, &user_ubin_table, &user_omit_table);
 }
 
 /*
