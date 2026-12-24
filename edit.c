@@ -36,7 +36,6 @@ extern IFILE curr_ifile;
 extern IFILE old_ifile;
 extern struct scrpos initial_scrpos;
 extern void *ml_examine;
-extern POSITION soft_eof;
 extern int bs_mode;
 extern int proc_backspace;
 #if SPACES_IN_FILENAMES
@@ -696,7 +695,7 @@ public int edit_ifile(IFILE ifile)
 	 * Get the saved position for the file.
 	 */
 	curr_ifile = ifile;
-	soft_eof = NULL_POSITION;
+	set_soft_eof(NULL_POSITION);
 	set_altfilename(curr_ifile, alt_filename);
 	set_altpipe(curr_ifile, altpipe);
 	set_open(curr_ifile); /* File has been opened */

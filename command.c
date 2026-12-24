@@ -50,7 +50,6 @@ extern int no_paste;
 extern lbool pasting;
 extern int no_edit_warn;
 extern lbool read_error;
-extern POSITION soft_eof;
 extern POSITION search_incr_start;
 extern char *first_cmd_at_prompt;
 extern lbool prompting;
@@ -278,7 +277,7 @@ static void exec_mca(void)
 	case A_FILTER:
 		search_type ^= SRCH_NO_MATCH;
 		set_filter_pattern(cbuf, search_type);
-		soft_eof = NULL_POSITION;
+		set_soft_eof(NULL_POSITION);
 		break;
 #endif
 	case A_FIRSTCMD:
@@ -882,7 +881,7 @@ static void make_display(void)
 			 * in place; discard old data and jump to the end of the file. */
 			clear_buffers();
 			pos_clear(); /* screen positions refer to the old data */
-			soft_eof = NULL_POSITION;
+			set_soft_eof(NULL_POSITION);
 			jump_forw();
 		}
 		repaint();

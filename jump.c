@@ -24,7 +24,6 @@ extern int quit_if_one_screen;
 extern lbool one_screen;
 extern lbool full_screen;
 extern POSITION header_start_pos;
-extern POSITION soft_eof;
 
 /*
  * Jump to the end of the file.
@@ -34,6 +33,7 @@ public void jump_forw(void)
 	POSITION pos;
 	POSITION end_pos;
 	POSITION bot_pos;
+	POSITION eof_pos;
 
 	if (ch_end_seek())
 	{
@@ -42,7 +42,7 @@ public void jump_forw(void)
 	}
 	end_pos = ch_tell();
 	bot_pos = position(BOTTOM_PLUS_ONE);
-	if (bot_pos == end_pos || (bot_pos == soft_eof && soft_eof != NULL_POSITION))
+	if (bot_pos == end_pos || at_soft_eof(bot_pos))
 	{
 		eof_bell();
 		return;
@@ -59,7 +59,8 @@ public void jump_forw(void)
 	 * to get to the beginning of the last line.
 	 */
 	pos_clear();
-	pos = back_line(end_pos, &soft_eof, NULL);
+	pos = back_line(end_pos, &eof_pos, NULL);
+	set_soft_eof(eof_pos);
 	if (pos == NULL_POSITION)
 		jump_loc(ch_zero(), sc_height-1);
 	else
