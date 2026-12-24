@@ -1242,6 +1242,8 @@ static int cmd_complete(int action)
 			goto fail;
 	} else
 	{
+		char *uq_trial;
+		lbool trial_is_dir;
 		/*
 		 * Insert trial completion.
 		 */
@@ -1249,8 +1251,13 @@ static int cmd_complete(int action)
 			goto fail;
 		/*
 		 * If it is a directory, append a slash.
+		 * The trial may be quoted (if it contains spaces, etc),
+		 * so unquote it before checking.
 		 */
-		if (is_dir(tk_trial))
+		uq_trial = shell_unquote(tk_trial);
+		trial_is_dir = is_dir(uq_trial);
+		free(uq_trial);
+		if (trial_is_dir)
 		{
 			if (cp > cmdbuf && cp[-1] == closequote)
 				(void) cmd_erase();

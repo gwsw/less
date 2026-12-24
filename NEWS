@@ -337,6 +337,9 @@
 
 * Fix search highlights with ctrl-N search (github #943).
 
+* Fix missing slash on TAB completion of directory name that contains
+  shell metacharacters (github #944).
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710

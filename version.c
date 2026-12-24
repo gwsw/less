@@ -1217,7 +1217,8 @@ v717            fix subpattern matching with GNU regex library; remove '+'
                 lesskey file should override LESSKEY_CONTENT_SYSTEM; fix
                 OSC 8 with --wordwrap; fix CR near right edge with
                 --proc-return; fix search match in header with filtering;
-                fix search hilite with ^N.
+                fix search hilite with ^N; fix missing slash on TAB if
+                directory name has metachars.
 */
 
 char version[] = "717x";
