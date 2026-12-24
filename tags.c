@@ -265,7 +265,6 @@ static enum tag_result findctag(constant char *tag)
 	char tline[TAGLINE_SIZE];
 	struct tag *tp;
 
-	/* tags is already unquoted (see opt__T). */
 	f = fopen(tags, "r");
 	if (f == NULL)
 		return TAG_NOFILE;
