@@ -885,7 +885,7 @@ static struct loption option[] =
 		{ NULL, NULL, NULL }
 	},
 	{ OLETTER_NONE, &no_underline_header_optname,
-		O_BOOL, OPT_OFF, &no_underline_header, NULL,
+		O_BOOL|O_REPAINT, OPT_OFF, &no_underline_header, NULL,
 		{
 			LM_Underline_header_line,
 			LM_Dont_underline_header_line,
