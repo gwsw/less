@@ -327,6 +327,8 @@
 
 * Fix bug in handling --proc-backspace and --proc-return.
 
+* User's lesskey file should override LESSKEY_CONTENT_SYSTEM per man page.
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710

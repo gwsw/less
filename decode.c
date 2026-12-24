@@ -547,14 +547,13 @@ public void init_cmds(void)
 #if HAVE_LESSKEYSRC 
 	add_hometable(lesskey_src, "LESSKEYIN_SYSTEM", LESSKEYINFILE_SYS, TRUE);
 #endif
+	add_content_table(lesskey_content, "LESSKEY_CONTENT_SYSTEM", TRUE);
 	/*
 	 * Try to add tables in the lesskey src file "$HOME/.lesskey".
 	 */
 #if HAVE_LESSKEYSRC 
 	add_hometable(lesskey_src, "LESSKEYIN", DEF_LESSKEYINFILE, FALSE);
 #endif
-	
-	add_content_table(lesskey_content, "LESSKEY_CONTENT_SYSTEM", TRUE);
 	add_content_table(lesskey_content, "LESSKEY_CONTENT", FALSE);
 
 	/*
