@@ -1154,13 +1154,14 @@ static int store_char(LWCHAR ch, int a, constant char *rep, POSITION pos)
 			}
 		}
 	}
-	if (status_col && pos != NULL_POSITION)
+	if ((status_col || status_line) && pos != NULL_POSITION)
 	{
 		char c = posmark(pos);
 		if (c != '\0')
 		{
 			line_mark_attr = AT_HILITE|AT_COLOR_MARK;
-			set_status_col(c, line_mark_attr);
+			if (status_col)
+				set_status_col(c, line_mark_attr);
 		}
 	}
 	return (0);
