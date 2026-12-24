@@ -10,7 +10,9 @@ usage="usage: remaketest FILE.lt..."
 extract_env() {
     FVAR=$2
     if [ -n "$3" ]; then EVAR=$3; else EVAR=$FVAR; fi
-    eval export $EVAR=$(sed -n "/^E \"$FVAR\"/ { s/^E \"$FVAR\" \"\([^\"]*\).*$/\1/; p; q; }" < $1)
+    VAL=$(sed -n "/^E \"$FVAR\"/ { s/^E \"$FVAR\" \"\([^\"]*\).*$/\1/; p; q; }" < "$1")
+    eval "$EVAR=\$VAL"
+    export "$EVAR"
 }
 
 if [ $# -eq 0 -o "$1" = '-?' -o "$1" = '--help' ]; then echo $usage; exit 1; fi
