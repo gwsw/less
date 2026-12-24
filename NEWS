@@ -45,6 +45,8 @@
 * Make | command print done message before restoring alternate screen,
   so any output from the piped command can be seen.
 
+* Improve behavior of G command when file grows.
+
 * Improve build for MS-DOS (github #823).
 
 * Improve build for OS/2 with EMX (github #824).

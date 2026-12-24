@@ -1212,7 +1212,7 @@ v716  12/20/26  Fix incomplete log file using -o and --modelines; fix search
                 while waiting for data shouldn't abort search.
 v717            fix subpattern matching with GNU regex library; remove '+'
                 prefix from LESSSECURE_ALLOW; fix incorrect handling of
-                LESSHISTSIZE.
+                LESSHISTSIZE; improve G when file grows.
 */
 
 char version[] = "717x";
