@@ -2312,7 +2312,7 @@ If it matches more than one filename, all matches are entered into
 the command line.
 .IP "\*^U (Unix and OS/2) or ESC (MS-DOS and Windows)"
 Delete the entire command line,
-or cancel the command if the cursor is at the beginning of the command line.
+or cancel the command if the command line is empty.
 If you have changed your line-kill character in Unix to something
 other than \*^U, that character is used instead of \*^U.
 .IP "\*^G"
@@ -3058,7 +3058,7 @@ set as actual environment variables, not in a
 .B lesskey
 file.
 .PP
-The three variables LESSECURE, LESSSECURE_ALLOW and LESSSECURE_DISALLOW
+The three variables LESSSECURE, LESSSECURE_ALLOW and LESSSECURE_DISALLOW
 must be set as actual environment variables, not in a
 .B lesskey
 file.
