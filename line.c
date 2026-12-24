@@ -120,6 +120,7 @@ static int mbc_buf_index = 0;
 static POSITION mbc_pos;
 static size_t saved_line_end;
 static int saved_end_column;
+static lbool saved_in_osc8_link;
 
 /* Configurable color map */
 struct color_map { int attr; char color[12]; };
@@ -696,6 +697,7 @@ public void savec(void)
 {
 	saved_line_end = linebuf.end;
 	saved_end_column = end_column;
+	saved_in_osc8_link = in_osc8_link;
 }
 
 /*
@@ -705,13 +707,17 @@ public void loadc(void)
 {
 	linebuf.end = saved_line_end;
 	end_column = saved_end_column;
+	/*
+	 * Any OSC 8 sequences after the saved position have just been 
+	 * discarded, so restore the link state as of that position.
+	 */
+	in_osc8_link = saved_in_osc8_link;
 	if (line_ansi != NULL)
 	{
 		/*
 		 * savec is never called inside an escape sequence, so a sequence in
 		 * progress started after the saved position and has just been discarded.
 		 */
-		in_osc8_link = line_ansi->in_osc8_link_before;
 		clear_line_ansi();
 	}
 }

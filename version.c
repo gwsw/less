@@ -1214,7 +1214,8 @@ v717            fix subpattern matching with GNU regex library; remove '+'
                 prefix from LESSSECURE_ALLOW; fix incorrect handling of
                 LESSHISTSIZE; improve G when file grows; fix wrong pattern
                 when changing -i; fix --proc-backspace / --proc-return;
-                lesskey file should override LESSKEY_CONTENT_SYSTEM.
+                lesskey file should override LESSKEY_CONTENT_SYSTEM; fix
+                OSC 8 with --wordwrap.
 */
 
 char version[] = "717x";
