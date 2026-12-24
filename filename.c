@@ -1104,6 +1104,24 @@ public lbool is_dir(constant char *filename)
 }
 
 /*
+ * Can a file be closed and opened again to read the same data?
+ */
+public lbool can_reopen(constant char *filename)
+{
+	if (strcmp(filename, "-") == 0)
+		return (FALSE);
+#if HAVE_STAT
+	{
+		less_stat_t statbuf;
+		if (less_stat(filename, &statbuf) == 0 &&
+		    !S_ISREG(statbuf.st_mode) && !S_ISDIR(statbuf.st_mode))
+			return (FALSE);
+	}
+#endif
+	return (TRUE);
+}
+
+/*
  * Returns NULL if the file can be opened and
  * is an ordinary file, otherwise an error message
  * (if it cannot be opened or is a directory, etc.)

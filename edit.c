@@ -514,6 +514,7 @@ public int edit_ifile(IFILE ifile)
 	constant char *filename = NULL; /* Silence warning on older gcc versions */
 	constant char *open_filename;
 	char *alt_filename = NULL; /* Silence warning on older gcc versions */
+	lbool reopenable;
 	FILE *altpipe;
 	IFILE was_curr_ifile;
 	lbool was_helpfile = FALSE;
@@ -537,14 +538,17 @@ public int edit_ifile(IFILE ifile)
 		 * See if LESSOPEN specifies an "alternate" file to open.
 		 */
 		filename = get_filename(ifile);
+		reopenable = can_reopen(filename);
 		altpipe = get_altpipe(ifile);
 		if (altpipe != NULL ||
-		    (strcmp(filename, "-") == 0 && get_filestate(ifile) != NULL))
+		    (!reopenable && get_filestate(ifile) != NULL))
 		{
 			/*
 			 * File is already open.
-			 * Standard input keeps its filestate even if its LESSOPEN
-			 * pipe was closed at EOF; don't run LESSOPEN on it again.
+			 * A file which cannot be reopened (standard input, a pipe
+			 * or a FIFO) keeps its filestate even if its LESSOPEN
+			 * pipe was closed at EOF; don't open it or run LESSOPEN
+			 * on it again, since its data has already been consumed.
 			 * chflags and f are not used by ch_init if ifile has 
 			 * filestate which should be the case if we're here. 
 			 * Set them here to avoid uninitialized variable warnings.
@@ -574,7 +578,7 @@ public int edit_ifile(IFILE ifile)
 				 * via popen(), and pclose() wants to close it.
 				 */
 				chflags |= CH_POPENED;
-				if (strcmp(filename, "-") == 0)
+				if (!reopenable)
 					chflags |= CH_KEEPOPEN;
 			} else if (alt_filename == NULL && strcmp(filename, "-") == 0)
 			{
@@ -626,6 +630,8 @@ public int edit_ifile(IFILE ifile)
 			} else 
 			{
 				chflags |= CH_CANSEEK;
+				if (!reopenable)
+					chflags |= CH_KEEPOPEN;
 				if (bin_file(f, &nread) && is_tty && !force_open && !opened(ifile))
 				{
 					/*
