@@ -2095,10 +2095,12 @@ public void chg_caseless(void)
 	/*
 	 * Regenerate the pattern using the new state.
 	 */
-	if (prev_pattern(&search_info))
+	if (prev_pattern(&search_info) && search_info.text != NULL)
 	{
-		clear_pattern(&search_info);
-		(void) hist_pattern(search_info.search_type);
+		char *text = save(search_info.text);
+		if (set_pattern(&search_info, text, search_info.search_type, 1) < 0)
+			clear_pattern(&search_info);
+		free(text);
 	}
 }
 
