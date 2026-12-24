@@ -1052,6 +1052,9 @@ public void close_altfile(constant char *altfilename, constant char *filename)
 		error(LM(LESSCLOSE_ignored), NULL_PARG);
 		return;
 	}
+	/* Pass "-" rather than FAKE_EMPTYFILE to LESSCLOSE. */
+	if (is_fake_pathname(altfilename))
+		altfilename = "-";
 	qfilename = shell_quote(filename);
 	if (qfilename == NULL)
 		return;
