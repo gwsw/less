@@ -656,15 +656,16 @@ static void shift_visible(POSITION line_pos, size_t start_off, size_t end_off)
 {
 	POSITION start_pos = line_pos + start_off;
 	POSITION end_pos = line_pos + end_off;
+	/* start_col = first column of string; end_col = one past its last column. */
 	int start_col = col_from_pos(line_pos, start_pos, NULL_POSITION, -1);
 	int end_col = col_from_pos(line_pos, end_pos, start_pos, start_col);
 	int swidth = sc_width - line_pfx_width() - (rscroll_char ? 1 : 0);
 	int new_hshift;
 	if (start_col < 0 || end_col < 0)
 		return;
-	if (end_col < swidth) /* whole string is in first screen */
+	if (end_col <= swidth) /* whole string is in first screen */
 		new_hshift = 0;
-	else if (start_col > hshift && end_col < hshift + swidth)
+	else if (start_col >= hshift && end_col <= hshift + swidth)
 		new_hshift = hshift; /* already visible; leave hshift unchanged */
 	else 
 	{

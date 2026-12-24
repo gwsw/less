@@ -1906,10 +1906,10 @@ static void col_vs_pos(POSITION linepos, mutable struct col_pos *cp, POSITION sa
 		{
 			cw = char_columns(ch, prev_ch, col);
 		}
-		col += cw;
-		prev_ch = ch;
 		if (cp->pos != NULL_POSITION && chpos <= cp->pos && cp->pos < ch_tell()) /* found the position we want */
 			break;
+		col += cw;
+		prev_ch = ch;
 		if (cp->col >= 0 && col > cp->col && cw > 0) /* found the column we want */
 			break;
 	}
