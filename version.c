@@ -1216,7 +1216,7 @@ v717            fix subpattern matching with GNU regex library; remove '+'
                 when changing -i; fix --proc-backspace / --proc-return;
                 lesskey file should override LESSKEY_CONTENT_SYSTEM; fix
                 OSC 8 with --wordwrap; fix CR near right edge with
-                --proc-return.
+                --proc-return; fix search match in header with filtering.
 */
 
 char version[] = "717x";

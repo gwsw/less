@@ -1715,8 +1715,10 @@ static int search_range(POSITION pos, POSITION endpos, int search_type, int matc
 #if HILITE_SEARCH
 		/*
 		 * If any filters are in effect, ignore non-matching lines.
+		 * Header lines are always displayed, even if they
+		 * don't match a filter, so don't ignore them.
 		 */
-		if (is_filtering() &&
+		if (is_filtering() && !pos_in_header(linepos) &&
 		   ((search_type & SRCH_FIND_ALL) ||
 		     prep_startpos == NULL_POSITION ||
 		     linepos < prep_startpos || linepos >= prep_endpos)) {
