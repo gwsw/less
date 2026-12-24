@@ -707,6 +707,8 @@ public void loadc(void)
 {
 	linebuf.end = saved_line_end;
 	end_column = saved_end_column;
+	/* savec is called just after appending a space, so no char is pending. */
+	pendc = '\0';
 	/*
 	 * Any OSC 8 sequences after the saved position have just been 
 	 * discarded, so restore the link state as of that position.
@@ -1249,11 +1251,17 @@ public int pappend_b(char c, POSITION pos, lbool before_pendc)
 		if (ch == '\r' && pendc == '\r')
 			return (0);
 		if (do_append(pendc, NULL, pendpos))
+		{
 			/*
-			 * Oops.  We've probably lost the char which
-			 * was in pendc, since caller won't back up.
+			 * The pending char doesn't fit.
+			 * Discard it and tell the caller to back up over both it and
+			 * the current char.
 			 */
+			pendc = '\0';
+			if (pos != NULL_POSITION && pendpos != NULL_POSITION && pos > pendpos)
+				return (int) (pos - pendpos) + 1;
 			return (1);
+		}
 		pendc = '\0';
 	}
 
