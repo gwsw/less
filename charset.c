@@ -498,6 +498,9 @@ public void init_charset(void)
 #endif
 
 	s = lgetenv("LESSBINFMT");
+	if (s != NULL && *s != '\0' && *s != '*')
+		/* No attribute indicator in LESSBINFMT means normal attribute. */
+		binattr = (binattr & AT_COLOR) | AT_NORMAL;
 	setfmt(s, &binfmt, &binattr, "*s<%02X>", TRUE);
 	
 	s = lgetenv("LESSUTFBINFMT");

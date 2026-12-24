@@ -2691,6 +2691,8 @@ Note that LESSUTFBINFMT and LESSBINFMT share their display attribute
 setting ("*x") so specifying one will affect both;
 LESSUTFBINFMT is read after LESSBINFMT so its setting, if any,
 will have priority.
+If LESSUTFBINFMT does not begin with a "*",
+it uses the attribute selected by LESSBINFMT.
 Problematic octets in a UTF-8 file (octets of a truncated sequence,
 octets of a complete but non-shortest form sequence, invalid octets,
 and stray trailing octets)
