@@ -1110,7 +1110,8 @@ static void hilite_line(POSITION linepos, constant char *line, size_t line_len, 
 			break;
 	} while (match_pattern(info_compiled(&search_info), search_info.text,
 			line, line_len, line_off, sp, ep, nsp, 1,
-			search_info.search_type & ~SRCH_SUBSEARCH_ALL));
+			/* We want actual matches, even in a ^N search. */
+			search_info.search_type & ~(SRCH_SUBSEARCH_ALL|SRCH_NO_MATCH)));
 
 }
 #endif

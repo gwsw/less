@@ -335,6 +335,8 @@
 
 * Fix search match in header line with filtering (github #942).
 
+* Fix search highlights with ctrl-N search (github #943).
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710
