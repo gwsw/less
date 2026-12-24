@@ -1213,7 +1213,7 @@ v716  12/20/26  Fix incomplete log file using -o and --modelines; fix search
 v717            fix subpattern matching with GNU regex library; remove '+'
                 prefix from LESSSECURE_ALLOW; fix incorrect handling of
                 LESSHISTSIZE; improve G when file grows; fix wrong pattern
-                when changing -i.
+                when changing -i; fix --proc-backspace / --proc-return.
 */
 
 char version[] = "717x";

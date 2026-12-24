@@ -325,6 +325,8 @@
 
 * Fix use of wrong pattern when changing -i option (github #938).
 
+* Fix bug in handling --proc-backspace and --proc-return.
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710
