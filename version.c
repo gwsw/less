@@ -1218,7 +1218,8 @@ v717            fix subpattern matching with GNU regex library; remove '+'
                 OSC 8 with --wordwrap; fix CR near right edge with
                 --proc-return; fix search match in header with filtering;
                 fix search hilite with ^N; fix missing slash on TAB if
-                directory name has metachars.
+                directory name has metachars; fix overriding -# on command
+                line.
 */
 
 char version[] = "717x";

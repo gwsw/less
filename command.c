@@ -63,6 +63,7 @@ extern constant char *editproto;
 extern char *osc8_uri;
 #endif
 extern int shift_count;
+extern long shift_count_fraction;
 extern lbool forw_prompt;
 extern int incr_search;
 extern lbool full_screen;
@@ -2562,6 +2563,7 @@ public void commands(void)
 				if (number > MAX_HSHIFT)
 					number = MAX_HSHIFT;
 				shift_count = (int) number;
+				shift_count_fraction = -1;
 			} else
 				number = (shift_count > 0) ? shift_count : sc_width / 2;
 			if (number > hshift)
@@ -2582,6 +2584,7 @@ public void commands(void)
 				if (number > MAX_HSHIFT)
 					number = MAX_HSHIFT;
 				shift_count = (int) number;
+				shift_count_fraction = -1;
 			} else
 				number = (shift_count > 0) ? shift_count : sc_width / 2;
 			pos_rehead(FALSE);
