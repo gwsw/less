@@ -127,6 +127,7 @@ public void cmd_reset(void)
 	literal = FALSE;
 	cmd_mbc_buf_len = 0;
 	have_updown_match = FALSE;
+	in_completion = FALSE;
 }
 
 /*
