@@ -257,7 +257,7 @@ public int get_cvt_ops(int search_type)
 #endif
 	if (proc_backspace == OPT_ON || (bs_mode == BS_SPECIAL && proc_backspace == OPT_OFF))
 		ops |= CVT_BS;
-	if (proc_return == OPT_ON || (bs_mode != BS_CONTROL && proc_backspace == OPT_OFF))
+	if (proc_return == OPT_ON || (bs_mode != BS_CONTROL && proc_return == OPT_OFF))
 		ops |= CVT_CRLF;
 	if (ctldisp == OPT_ONPLUS)
 		ops |= CVT_ANSI;
