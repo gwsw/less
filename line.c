@@ -1172,10 +1172,11 @@ static int store_string(constant char *s, int a, POSITION pos)
 
 /*
  * Return number of spaces from col to the next tab stop.
+ * col is relative to the start of the text, not including any line prefix.
  */
 static int tab_spaces(int col)
 {
-	int to_tab = col - (int) linebuf.pfx_end; /*{{type-issue}}*/
+	int to_tab = col;
 
 	if (ntabstops < 2 || to_tab >= tabstops[ntabstops-1])
 		to_tab = tabdefault -
@@ -1200,7 +1201,7 @@ static int tab_spaces(int col)
 
 static int store_tab(int attr, POSITION pos)
 {
-	int to_tab = tab_spaces(end_column);
+	int to_tab = tab_spaces(end_column - (int) linebuf.pfx_end); /*{{type-issue}}*/
 	do {
 		STORE_CHAR(' ', attr, " ", pos);
 	} while (--to_tab > 0);
