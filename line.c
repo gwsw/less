@@ -530,6 +530,14 @@ public void pshift_all(void)
 	linebuf.end = linebuf.print;
 	end_column = (int) linebuf.pfx_end; /*{{type-issue}}*/
 	line_pos = NULL_POSITION;
+	/*
+	 * Discard any pending state from the shifted-off chars,
+	 * so the new row starts as prewind() would start it.
+	 */
+	mbc_buf_len = 0;
+	pendc = '\0';
+	overstrike = 0;
+	last_overstrike = AT_NORMAL;
 }
 
 /*

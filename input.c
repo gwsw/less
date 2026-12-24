@@ -188,7 +188,6 @@ get_forw_line:
 		}
 		pshift_all();
 	}
-	(void) pflushmbc();
 
 	/*
 	 * Read the first character to display.
