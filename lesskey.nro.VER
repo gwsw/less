@@ -70,6 +70,10 @@ Defines environment variables.
 Blank lines are ignored.
 Any text that follows an unescaped hash mark (#) in a line is ignored,
 except as noted below.
+When using a line beginning with a hash as a comment line,
+it is recommended to immediately follow the # with a space, to prevent
+the line from being misinterpreted as a control line such as #command,
+#version, or other such lines which may be added in the future.
 .
 .SH "COMMAND SECTION"
 The command section begins with the line
@@ -419,7 +423,7 @@ l l.
 #line\-edit
 \et	forw\-complete
 \e17	back\-complete
-\eekt	back\-complete
+\ekt	back\-complete
 \ee\et	back\-complete
 ^L	expand
 ^V	literal
@@ -439,9 +443,9 @@ l l.
 \eex	delete
 \ekx	delete
 \eeX	word\-delete
-\eekx	word\-delete
+\ekx	word\-delete
 \ekX	word\-delete
-\ee\eb	word\-backspace
+\e\eb	word\-backspace
 \ekB	word\-backspace
 \ee0	home
 \ekh	home
