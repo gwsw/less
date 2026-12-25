@@ -646,6 +646,10 @@ public lbool is_utf8_well_formed(constant char *ssa, int slen)
 		if (s0 == mask && (ss[1] & mask) == 0x80)
 			return (FALSE); /* overlong (fits in fewer bytes) */
 	}
+	if (len == 3 && s0 == 0xED && ss[1] >= 0xA0)
+		return (FALSE); /* surrogate (U+D800 to U+DFFF) */
+	if (len == 4 && (s0 > 0xF4 || (s0 == 0xF4 && ss[1] >= 0x90)))
+		return (FALSE); /* greater than U+10FFFF */
 
 	for (i = 1;  i < len;  i++)
 		if (!IS_UTF8_TRAIL(ss[i]))
