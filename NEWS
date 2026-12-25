@@ -353,6 +353,8 @@
 
 * Fix search with ^F in first screen (github #949).
 
+* Fix search target not visible in searching long wrapped line (github #950).
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710

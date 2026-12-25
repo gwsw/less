@@ -1570,7 +1570,7 @@ static int search_range(POSITION pos, POSITION endpos, int search_type, int matc
 	POSITION linepos, oldpos;
 	int skip_bytes = 0;
 	size_t swidth = (size_t) (sc_width - line_pfx_width()); /*{{type-issue}}*/
-	size_t sheight = (size_t) (sc_height - sindex_from_sline(jump_sline));
+	size_t sheight = (size_t) (sc_height - sindex_from_sline(jump_sline) - 1);
 
 	if (nosearch_header_lines && pos_in_header(pos))
 		pos = header_end_pos;
