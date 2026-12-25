@@ -2140,6 +2140,11 @@ public int search(int search_type, constant char *pattern, int n)
 		 * A null pattern means use the previously compiled pattern.
 		 */
 		search_type |= SRCH_AFTER_TARGET;
+		/*
+		 * An incremental search doesn't run on a null pattern,
+		 * so the screen hasn't moved; do a normal search.
+		 */
+		from_incr_start = FALSE;
 		if (!prev_pattern(&search_info))
 		{
 			int r = hist_pattern(search_type);
