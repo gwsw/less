@@ -333,6 +333,11 @@ static void exec_mca(void)
 			if (shellcmd != NULL)
 				free(shellcmd);
 			shellcmd = fexpand(cbuf);
+			if (shellcmd == NULL)
+			{
+				error(LM(Cannot_quote_filename), NULL_PARG);
+				break;
+			}
 		}
 		if (!secure_allow(SF_SHELL))
 			break;

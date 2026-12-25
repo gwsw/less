@@ -146,9 +146,14 @@ static void do_logfile(int type, constant char *s, lbool force)
 			return;
 		}
 		s = skipspc(s);
+		filename = lglob(s);
+		if (filename == NULL)
+		{
+			error(LM(Cannot_quote_filename), NULL_PARG);
+			return;
+		}
 		if (namelogfile != NULL)
 			free(namelogfile);
-		filename = lglob(s);
 		namelogfile = shell_unquote(filename);
 		free(filename);
 		force_logfile = force;
@@ -413,9 +418,14 @@ public void opt__T(int type, constant char *s)
 		break;
 	case TOGGLE:
 		s = skipspc(s);
+		filename = lglob(s);
+		if (filename == NULL)
+		{
+			error(LM(Cannot_quote_filename), NULL_PARG);
+			break;
+		}
 		if (tags != NULL && tags != ztags)
 			free(tags);
-		filename = lglob(s);
 		tags = shell_unquote(filename);
 		free(filename);
 		break;

@@ -353,6 +353,8 @@ int main(int argc, constant char *argv[])
 		char *qfilename;
 		
 		gfilename = lglob(argv[files[f]]);
+		if (gfilename == NULL)
+			gfilename = save(argv[files[f]]);
 		init_textlist(&tlist, gfilename);
 		filename = NULL;
 		while ((filename = forw_textlist(&tlist, filename)) != NULL)

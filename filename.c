@@ -381,7 +381,7 @@ public char * homefile(constant char *filename)
 	return (NULL);
 }
 
-typedef struct xcpy { char *dest; size_t copied; } xcpy;
+typedef struct xcpy { char *dest; size_t copied; lbool failed; } xcpy;
 
 static void xcpy_char(xcpy *xp, char ch)
 {
@@ -394,17 +394,25 @@ static void xcpy_filename(xcpy *xp, constant char *str)
 	char *qstr = shell_quote(str);
 	char *s;
 	if (qstr == NULL)
+	{
+		xp->failed = TRUE;
 		return;
+	}
 	for (s = qstr;  *s != '\0';  s++)
 		xcpy_char(xp, *s);
 	free(qstr);
 }
 
-static size_t fexpand_copy(constant char *fr, char *to)
+/*
+ * Returns the size of the expanded string,
+ * or -1 if a filename could not be quoted.
+ */
+static ssize_t fexpand_copy(constant char *fr, char *to)
 {
 	xcpy xp;
 	xp.copied = 0;
 	xp.dest = to;
+	xp.failed = FALSE;
 
 	for (;  *fr != '\0';  fr++)
 	{
@@ -439,7 +447,9 @@ static size_t fexpand_copy(constant char *fr, char *to)
 		}
 	}
 	xcpy_char(&xp, '\0');
-	return xp.copied;
+	if (xp.failed)
+		return (-1);
+	return (ssize_t) xp.copied;
 }
 
 /*
@@ -447,11 +457,12 @@ static size_t fexpand_copy(constant char *fr, char *to)
  * and any "#" with the previous filename.
  * But two consecutive "%"s are just replaced with one "%".
  * Likewise for two consecutive "#"s.
+ * Returns NULL if a filename could not be quoted.
  * {{ This is a lot of work just to support % and #. }}
  */
 public char * fexpand(constant char *s)
 {
-	size_t n;
+	ssize_t n;
 	char *e;
 
 	/*
@@ -459,12 +470,14 @@ public char * fexpand(constant char *s)
 	 * need to allocate for the expanded string.
 	 */
 	n = fexpand_copy(s, NULL);
-	e = (char *) ecalloc(n, sizeof(char));
+	if (n < 0)
+		return (NULL);
+	e = (char *) ecalloc((size_t) n, sizeof(char));
 
 	/*
 	 * Now copy the string, expanding any "%" or "#".
 	 */
-	fexpand_copy(s, e);
+	(void) fexpand_copy(s, e);
 	return (e);
 }
 
@@ -516,6 +529,11 @@ public char * fcomplete(constant char *s)
 	}
 #endif
 	qs = lglob(fpat);
+	if (qs == NULL)
+	{
+		free(fpat);
+		return (NULL);
+	}
 	uqs = shell_unquote(qs);
 	if (strcmp(uqs, fpat) == 0)
 	{
@@ -639,12 +657,15 @@ static FILE * shellcmd(constant char *cmd)
 
 /*
  * Expand a filename, doing any system-specific metacharacter substitutions.
+ * Returns NULL if a filename could not be quoted.
  */
 public char * lglob(constant char *afilename)
 {
 	char *gfilename;
 	char *filename = fexpand(afilename);
 
+	if (filename == NULL)
+		return (NULL);
 	if (!secure_allow(SF_GLOB))
 		return (filename);
 

@@ -804,6 +804,11 @@ public int edit_list(char *filelist)
 	while ((filename = forw_textlist(&tl_files, filename)) != NULL)
 	{
 		gfilelist = lglob(filename);
+		if (gfilelist == NULL)
+		{
+			error(LM(Cannot_quote_filename), NULL_PARG);
+			continue;
+		}
 		init_textlist(&tl_gfiles, gfilelist);
 		gfilename = NULL;
 		while ((gfilename = forw_textlist(&tl_gfiles, gfilename)) != NULL)
