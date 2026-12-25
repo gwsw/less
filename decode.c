@@ -1389,10 +1389,12 @@ public int editchar(char c, int flags)
 		action = ecmd_decode(usercmd, &s);
 	} while (action == A_PREFIX && nch < MAX_CMDLEN);
 
-	if (action == EC_X11MOUSE)
-		return (x11mouse_action(TRUE));
-	if (action == EC_X116MOUSE)
-		return (x116mouse_action(TRUE));
+	if (action == EC_X11MOUSE || action == EC_X116MOUSE)
+	{
+		/* Consume and ignore the mouse event. */
+		action = (action == EC_X11MOUSE) ? x11mouse_action(TRUE) : x116mouse_action(TRUE);
+		return ((flags & ECF_EXTRA) ? EC_EXTRA : action);
+	}
 
 	if (flags & ECF_NORIGHTLEFT)
 	{
