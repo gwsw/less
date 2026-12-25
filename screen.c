@@ -73,6 +73,23 @@ extern int fd0;
 #endif
 #endif
 
+/*
+ * The value of a c_cc entry that disables that special char.
+ * This is 0 on some systems (e.g. Linux) but not all (e.g. 0xff on BSD).
+ */
+#if defined(_POSIX_VDISABLE) && _POSIX_VDISABLE != -1
+#define TTY_VDISABLE _POSIX_VDISABLE
+#else
+#define TTY_VDISABLE 0
+#endif
+
+/*
+ * Return the special char in a c_cc entry, as erase_char etc. use it.
+ * If the entry is disabled, return a value which matches no char.
+ */
+#define TTY_NO_CHAR     0x100
+#define tty_char(c)     (((c) == (unsigned char) TTY_VDISABLE) ? TTY_NO_CHAR : (int) (c))
+
 #if HAVE_TERMINFO && !USE_TERMCAP
 #define USE_TERMINFO 1
 #endif
@@ -516,13 +533,13 @@ public void raw_mode(lbool on)
 			default: ;
 			}
 #endif
-			erase_char = s.c_cc[VERASE];
+			erase_char = tty_char(s.c_cc[VERASE]);
 #ifdef VERASE2
-			erase2_char = s.c_cc[VERASE2];
+			erase2_char = tty_char(s.c_cc[VERASE2]);
 #endif
-			kill_char = s.c_cc[VKILL];
+			kill_char = tty_char(s.c_cc[VKILL]);
 #ifdef VWERASE
-			werase_char = s.c_cc[VWERASE];
+			werase_char = tty_char(s.c_cc[VWERASE]);
 #else
 			werase_char = CONTROL('W');
 #endif
@@ -534,19 +551,19 @@ public void raw_mode(lbool on)
 			s.c_cc[VMIN] = 1;
 			s.c_cc[VTIME] = 0;
 #ifdef VLNEXT
-			s.c_cc[VLNEXT] = 0;
+			s.c_cc[VLNEXT] = TTY_VDISABLE;
 #endif
 #ifdef VDSUSP
-			s.c_cc[VDSUSP] = 0;
+			s.c_cc[VDSUSP] = TTY_VDISABLE;
 #endif
 #ifdef VSTOP
-			s.c_cc[VSTOP] = 0;
+			s.c_cc[VSTOP] = TTY_VDISABLE;
 #endif
 #ifdef VSTART
-			s.c_cc[VSTART] = 0;
+			s.c_cc[VSTART] = TTY_VDISABLE;
 #endif
 #ifdef VDISCARD
-			s.c_cc[VDISCARD] = 0;
+			s.c_cc[VDISCARD] = TTY_VDISABLE;
 #endif
 #if MUST_SET_LINE_DISCIPLINE
 			/*
@@ -605,10 +622,10 @@ public void raw_mode(lbool on)
 #if HAVE_OSPEED
 		ospeed = s.c_cflag & CBAUD;
 #endif
-		erase_char = s.c_cc[VERASE];
-		kill_char = s.c_cc[VKILL];
+		erase_char = tty_char(s.c_cc[VERASE]);
+		kill_char = tty_char(s.c_cc[VKILL]);
 #ifdef VWERASE
-		werase_char = s.c_cc[VWERASE];
+		werase_char = tty_char(s.c_cc[VWERASE]);
 #else
 		werase_char = CONTROL('W');
 #endif
@@ -620,10 +637,10 @@ public void raw_mode(lbool on)
 		s.c_cc[VMIN] = 1;
 		s.c_cc[VTIME] = 0;
 #ifdef VSTOP
-		s.c_cc[VSTOP] = 0;
+		s.c_cc[VSTOP] = TTY_VDISABLE;
 #endif
 #ifdef VSTART
-		s.c_cc[VSTART] = 0;
+		s.c_cc[VSTART] = TTY_VDISABLE;
 #endif
 	} else
 	{
