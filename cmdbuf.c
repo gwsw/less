@@ -959,6 +959,10 @@ static int cmd_edit(char c, lbool stay_in_completion)
 		if (pasting)
 			return (CC_OK);
 		return (cmd_complete(action));
+	case EC_UINVALID:
+		not_in_completion();
+		lbell();
+		return (CC_ERROR);
 	default:
 		not_in_completion();
 		return (CC_PASS);
@@ -1387,6 +1391,7 @@ static int cmd_char2(char c, lbool stay_in_completion)
 		{
 		case CC_OK:
 		case CC_QUIT:
+		case CC_ERROR:
 			return (action);
 		case CC_PASS:
 			break;
