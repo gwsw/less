@@ -268,6 +268,7 @@ static void exec_mca(void)
 	cbuf = get_cmdbuf();
 	if (cbuf == NULL)
 		return;
+	cmd_accept();
 
 	switch (mca)
 	{
@@ -1640,7 +1641,6 @@ public void commands(void)
 		if (pasting && !ignoring_input)
 			start_ignoring_input();
 		clear_mca();
-		cmd_accept();
 		number = 0;
 		fraction = 0;
 		curropt = NULL;

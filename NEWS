@@ -372,6 +372,8 @@
 
 * Fix bug typing multibyte chars while in TAB completion (github #958).
 
+* Don't add cancelled commands to history list (github #959).
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710
