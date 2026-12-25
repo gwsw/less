@@ -1228,7 +1228,7 @@ v717            fix subpattern matching with GNU regex library; remove '+'
                 wrapping long lines with LESS_COLUMNS; fix special keys
                 preceded by number; fix 0 and dot on numeric keypad; fix
                 "invalid" action in lesskey line-edit; fix systems where
-                _POSIX_VDISABLE != 0.
+                _POSIX_VDISABLE != 0; fix multibyte chars in TAB completion.
 */
 
 char version[] = "717x";
