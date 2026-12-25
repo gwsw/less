@@ -1160,7 +1160,7 @@ public POSITION search_pos(int search_type)
 	POSITION pos;
 	int sindex;
 
-	if (empty_screen())
+	if (empty_screen() || (search_type & SRCH_FIRST_FILE))
 	{
 		/*
 		 * Start at the beginning (or end) of the file.
@@ -1168,6 +1168,7 @@ public POSITION search_pos(int search_type)
 		 * command line initiated searches;
 		 * for example, "+/xyz" on the command line.
 		 * Also for multi-file (SRCH_PAST_EOF) searches.
+		 * SRCH_FIRST_FILE starts there regardless of the screen.
 		 */
 		if (search_type & SRCH_FORW)
 		{

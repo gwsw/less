@@ -1357,12 +1357,12 @@ static void multi_search(constant char *pattern, int n, int silent)
 			return;
 		}
 		changed_file = TRUE;
-		search_type &= ~SRCH_FIRST_FILE;
 	}
 
 	for (;;)
 	{
 		n = search(search_type, pattern, n);
+		search_type &= ~SRCH_FIRST_FILE;
 		if (n == -2)
 			/* Invalid pattern; don't change last search_type */
 			break;

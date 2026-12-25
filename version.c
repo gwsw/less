@@ -1221,7 +1221,8 @@ v717            fix subpattern matching with GNU regex library; remove '+'
                 directory name has metachars; fix overriding -# on command
                 line; fix duplicate unquoting of -T file; fix incomplete log
                 file if >1 log file; fix hilite with -g and & filtering; fix
-                bad scroll at end of incremental search.
+                bad scroll at end of incremental search; fix ^F search in
+                first screen.
 */
 
 char version[] = "717x";
