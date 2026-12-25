@@ -564,13 +564,19 @@ get_back_line:
 						break;
 					}
 					pshift_all();
-				} else
+				} else if (wrap_pos == NULL_POSITION)
 				{
 					pshift_all();
-					if (wrap_pos == NULL_POSITION)
-						new_pos -= backchars;
-					else
-						new_pos = wrap_pos;
+					new_pos -= backchars;
+				} else
+				{
+					/*
+					 * Discard chars after wrap point so next line starts
+					 * with ANSI state at wrap point, as in forw_line.
+					 */
+					loadc();
+					pshift_all();
+					new_pos = wrap_pos;
 				}
 			}
 			goto loop;
@@ -581,7 +587,10 @@ get_back_line:
 			{
 				/* Don't wrap at a space inside an escape sequence. */
 				if (skipped_leading && !line_in_ansi())
+				{
 					wrap_pos = new_pos;
+					savec();
+				}
 			} else
 				skipped_leading = TRUE;
 		}
