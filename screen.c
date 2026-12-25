@@ -190,7 +190,6 @@ static HANDLE con_out_ours = INVALID_HANDLE_VALUE; /* our own */
 HANDLE con_out = INVALID_HANDLE_VALUE;             /* current console */
 
 extern int utf_mode;
-extern lbool quitting;
 static void win32_init_term();
 static void win32_deinit_term();
 
@@ -348,6 +347,7 @@ extern lbool is_tty;
 extern int use_color;
 extern int no_paste;
 extern int wscroll;
+extern lbool quitting;
 #if HILITE_SEARCH
 extern int hilite_search;
 #endif
@@ -583,7 +583,11 @@ public void raw_mode(lbool on)
 #if HAVE_FSYNC
 	fsync(tty);
 #endif
-	tcsetattr(tty, on ? TCSADRAIN : TCSAFLUSH, &s);
+	/*
+	 * Discard any queued input (eg. mouse reports) when quitting,
+	 * so it isn't read by the shell after we exit.
+	 */
+	tcsetattr(tty, quitting ? TCSAFLUSH : TCSADRAIN, &s);
 #if MUST_SET_LINE_DISCIPLINE
 	if (!on)
 	{
