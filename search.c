@@ -1750,8 +1750,12 @@ static int search_range(POSITION pos, POSITION endpos, int search_type, int matc
 					 * We are supposed to find all matches in the range.
 					 * Just add the matches in this line to the 
 					 * hilite list and keep searching.
+					 * But with -g, only the match found by the last
+					 * search command is highlighted; we're here
+					 * only to prepare the filter.
 					 */
-					hilite_line(linepos + skip_bytes, cline, line_len, chpos, sp, ep, NSP);
+					if (hilite_search != OPT_ON)
+						hilite_line(linepos + skip_bytes, cline, line_len, chpos, sp, ep, NSP);
 #endif
 				} else if (--matches <= 0)
 				{
@@ -2320,8 +2324,11 @@ public void prep_hilite(POSITION spos, POSITION epos, int maxlines)
 		/*
 		 * New range is not contiguous with old prep region.
 		 * Discard the old prep region and start a new one.
+		 * With -g, the hilite list holds the last search's match,
+		 * not the prep region's matches, so keep it.
 		 */
-		clr_hilite();
+		if (hilite_search != OPT_ON)
+			clr_hilite();
 		clr_filter();
 		nprep_startpos = nprep_endpos = spos;
 	} else

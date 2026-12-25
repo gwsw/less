@@ -347,6 +347,8 @@
 * Fix incomplete log file(s) if create more than one log file in a session
   (github #946).
 
+* Fix search highlighting with -g and & filtering (github #947).
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710

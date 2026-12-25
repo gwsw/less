@@ -1220,7 +1220,7 @@ v717            fix subpattern matching with GNU regex library; remove '+'
                 fix search hilite with ^N; fix missing slash on TAB if
                 directory name has metachars; fix overriding -# on command
                 line; fix duplicate unquoting of -T file; fix incomplete log
-                file if >1 log file.
+                file if >1 log file; fix hilite with -g and & filtering.
 */
 
 char version[] = "717x";
