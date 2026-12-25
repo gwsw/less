@@ -484,8 +484,10 @@ static int mca_opt_nonfirst_char(char c)
 			 * Got a match.
 			 * Remember the option and
 			 * display the full option name.
+			 * If the name came from TAB completion, stay in completion
+			 * so another TAB goes to the next matching name.
 			 */
-			cmd_reset();
+			cmd_reset_stay_in_completion();
 			mca_opt_toggle();
 			cmd_setstring(oname, !opt_lower);
 		}

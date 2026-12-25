@@ -131,6 +131,17 @@ public void cmd_reset(void)
 }
 
 /*
+ * Reset command buffer (to empty), but stay in
+ * TAB completion if it is in progress.
+ */
+public void cmd_reset_stay_in_completion(void)
+{
+	lbool save_in_completion = in_completion;
+	cmd_reset();
+	in_completion = save_in_completion;
+}
+
+/*
  * Clear command line.
  */
 public void clear_cmd(void)
