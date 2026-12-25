@@ -701,13 +701,21 @@ static int mca_char(char c)
 		 */
 		if ((c >= '0' && c <= '9') || c == '.')
 			break;
-		switch (editchar(c, ECF_PEEK|ECF_NOHISTORY|ECF_NOCOMPLETE|ECF_NORIGHTLEFT))
+		switch (editchar(c, ECF_PEEK|ECF_EXTRA|ECF_NOHISTORY|ECF_NOCOMPLETE|ECF_NORIGHTLEFT))
 		{
-		case A_NOACTION:
+		case EC_EXTRA:
 			/*
-			 * Ignore this char and get another one.
+			 * A key that stands for a string, such as keypad 0 or ".".
+			 * The string is now the next input; read it as part of the number.
 			 */
 			return (MCA_MORE);
+		case A_NOACTION:
+			/*
+			 * A special key (such as PAGEUP) with no editing action.
+			 * ECF_PEEK has put back the rest of the key's chars,
+			 * so treat it like A_INVALID: the key is decoded
+			 * as a command, using the number.
+			 */
 		case A_INVALID:
 			/*
 			 * Not part of the number.

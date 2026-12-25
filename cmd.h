@@ -126,6 +126,7 @@
 #define EC_ABORT               20
 #define EC_X11MOUSE            21
 #define EC_X116MOUSE           22
+#define EC_EXTRA               23 /* see ECF_EXTRA */
 #define EC_START_PASTE         A_START_PASTE
 #define EC_END_PASTE           A_END_PASTE
 
@@ -136,6 +137,10 @@
 #define ECF_NOHISTORY           02
 #define ECF_NOCOMPLETE          04
 #define ECF_NORIGHTLEFT         010
+#define ECF_EXTRA               020 /* with ECF_PEEK, a key with no editing action
+                                     * but with an extra string (e.g. keypad 0) is
+                                     * consumed, its string is pushed as input,
+                                     * and EC_EXTRA is returned */
 
 /* Environment variable stuff */
 #define EV_OK                  01

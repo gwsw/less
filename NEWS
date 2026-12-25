@@ -361,6 +361,10 @@
 
 * Fix wrapping long lines with LESS_COLUMNS (github #954).
 
+* Fix incorrect handling of special keys preceded by number (github #956).
+
+* Fix incorrect handling of 0 and dot on numeric keypad.
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710

@@ -1225,7 +1225,8 @@ v717            fix subpattern matching with GNU regex library; remove '+'
                 first screen; fix search target not visible in long wrapped
                 line; fix search for text overstruck with underscore; remove
                 "Search hit bottom" message on failed search with ^W; fix
-                wrapping long lines with LESS_COLUMNS.
+                wrapping long lines with LESS_COLUMNS; fix special keys
+                preceded by number; fix 0 and dot on numeric keypad.
 */
 
 char version[] = "717x";

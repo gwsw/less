@@ -1435,6 +1435,13 @@ public int editchar(char c, int flags)
 			break;
 		}
 	}
+	if ((flags & (ECF_PEEK|ECF_EXTRA)) == (ECF_PEEK|ECF_EXTRA) &&
+	    action == A_NOACTION && s != NULL)
+	{
+		/* Replace the key with its extra string. */
+		ungetsc_front(s);
+		return (EC_EXTRA);
+	}
 	if ((flags & ECF_PEEK) || action == A_INVALID)
 	{
 		/*
