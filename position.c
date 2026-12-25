@@ -288,31 +288,6 @@ public int sindex_from_sline(int sline)
 }
 
 /*
- * Given a line that starts at linepos,
- * and the character at byte offset choff into that line,
- * return the number of characters (not bytes) between the
- * beginning of the line and the first byte of the choff character.
- */
-static int pos_shift(POSITION linepos, size_t choff)
-{
-	constant char *line;
-	size_t line_len;
-	POSITION pos;
-	int cvt_ops;
-	char *cline;
-
-	pos = forw_raw_line_len(linepos, choff, &line, &line_len);
-	if (pos == NULL_POSITION || line_len != choff)
-		return -1;
-	cvt_ops = get_cvt_ops(0); /* {{ Passing 0 ignores SRCH_NO_REGEX; does it matter? }} */
-	/* {{ It would be nice to be able to call cvt_text with dst=NULL, to avoid need to alloc a useless cline. }} */
-	cline = (char *) ecalloc(1, cvt_length(line_len, cvt_ops));
-	cvt_text(cline, line, NULL, &line_len, cvt_ops);
-	free(cline);
-	return (int) line_len;  /*{{type-issue}}*/
-}
-
-/*
  * Return the position of the first char of the line containing tpos.
  * Thus if tpos is the first char of its line, just return tpos.
  */
@@ -351,6 +326,10 @@ public void pos_rehead(lbool adj_hshift)
 		return;
 	table[TOP] = linepos;
 	if (adj_hshift)
-		hshift = pos_shift(linepos, (size_t) (tpos - linepos));
+	{
+		/* hshift is in screen columns, so use the column of tpos, not its char count. */
+		int col = col_from_pos(linepos, tpos, NULL_POSITION, -1);
+		hshift = (col < 0) ? 0 : col;
+	}
 	screen_trashed();
 }
