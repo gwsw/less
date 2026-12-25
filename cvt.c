@@ -102,6 +102,7 @@ public void cvt_text(mutable char *odst, constant char *osrc, mutable int *chpos
 	constant char *src_end;
 	LWCHAR ch;
 	char *bs_floor = odst; /* a backspace can't delete chars before this */
+	char *bs_deleted_end = NULL; /* end of the chars deleted by the last backspace */
 
 	if (lenp != NULL)
 		src_end = osrc + *lenp;
@@ -114,6 +115,8 @@ public void cvt_text(mutable char *odst, constant char *osrc, mutable int *chpos
 		size_t dst_pos = ptr_diff(dst, odst);
 		struct ansi_state *pansi;
 		constant char *csrc = src;
+		char *deleted_end = bs_deleted_end;
+		bs_deleted_end = NULL;
 		ch = step_charc(&src, +1, src_end);
 		if (utf_mode && ((ch >= 0xD800 && ch <= 0xDFFF) || ch > 0x10FFFF))
 		{
@@ -124,6 +127,11 @@ public void cvt_text(mutable char *odst, constant char *osrc, mutable int *chpos
 		if ((ops & CVT_BS) && ch == '\b' && cvt_backc(odst, &dst, bs_floor))
 		{
 			/* Deleted backspace and preceding char. */
+			bs_deleted_end = odst + dst_pos;
+		} else if (deleted_end != NULL && ch == '_' && *dst != '_')
+		{
+			/* Char overstruck with underscore: keep the X and drop the "_". */
+			dst = deleted_end;
 		} else if ((ops & CVT_ANSI) && (pansi = ansi_start(ch)) != NULL)
 		{
 			/* Skip to end of ANSI escape sequence. */

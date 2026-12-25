@@ -355,6 +355,8 @@
 
 * Fix search target not visible in searching long wrapped line (github #950).
 
+* Fix search for text overstruck with underscore (github #951).
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710
