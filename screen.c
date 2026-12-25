@@ -1721,15 +1721,16 @@ static void get_term_info(void)
 	if (t1 == NULL)
 		t1 = "";
 	if (*sc_move == '\0')
-		t2 = "";
-	else
 	{
-		/* {{ FIXME: can overflow sbuf }} */
-		strcpy(sp, ltgoto(sc_move, 0, 0));
-		t2 = sp;
-		sp += strlen(sp) + 1;
+		sc_home = cheaper(t1, "", "|\b^");
+	} else
+	{
+		/* Copy to the heap, since it could overflow sbuf. */
+		char *move_home = save(ltgoto(sc_move, 0, 0));
+		sc_home = cheaper(t1, move_home, "|\b^");
+		if (sc_home != move_home)
+			free(move_home);
 	}
-	sc_home = cheaper(t1, t2, "|\b^");
 
 	sc_ll = ltgetstr("ll", "ll", &sp);
 
