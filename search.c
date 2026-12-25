@@ -2227,6 +2227,9 @@ public int search(int search_type, constant char *pattern, int n)
 
 	n = search_range(pos, NULL_POSITION, search_type, n, -1,
 			&pos, (POSITION*)NULL, &lastlinepos);
+	/* Don't report that the search wrapped if it then failed. */
+	if (n != 0 || ABORT_SIGS())
+		search_wrapped = FALSE;
 	/*
 	 * This ABORT_SIGS check ensures that if the user presses interrupt,
 	 * we don't continue and complete the search.

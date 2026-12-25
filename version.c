@@ -1223,7 +1223,8 @@ v717            fix subpattern matching with GNU regex library; remove '+'
                 file if >1 log file; fix hilite with -g and & filtering; fix
                 bad scroll at end of incremental search; fix ^F search in
                 first screen; fix search target not visible in long wrapped
-                line; fix search for text overstruck with underscore.
+                line; fix search for text overstruck with underscore; remove
+                "Search hit bottom" message on failed search with ^W.
 */
 
 char version[] = "717x";
