@@ -863,7 +863,7 @@ For example, you can set two
 options like this:
 .PP
 .EX
-LESS="Dnwb$Dsbw"
+LESS='Dnwb$Dsbw'
 .EE
 .PP
 If the
