@@ -349,6 +349,8 @@
 
 * Fix search highlighting with -g and & filtering (github #947).
 
+* Fix bad scroll with ENTER at end of incremental search (github #948).
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710

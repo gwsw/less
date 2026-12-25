@@ -57,6 +57,7 @@ public POSITION header_start_pos = NULL_POSITION;
 static POSITION header_end_pos;
 public lbool search_wrapped = FALSE;
 public POSITION search_incr_start = NULL_POSITION;
+public lbool search_from_incr_start = FALSE; /* next search starts at search_incr_start */
 #if OSC8_LINK
 public POSITION osc8_linepos = NULL_POSITION;
 static POSITION osc8_match_start = NULL_POSITION;
@@ -2127,6 +2128,10 @@ public int search(int search_type, constant char *pattern, int n)
 	POSITION pos;
 	POSITION opos;
 	POSITION lastlinepos = NULL_POSITION;
+	lbool from_incr_start = search_from_incr_start;
+
+	/* search_from_incr_start applies only to the first search after it is set. */
+	search_from_incr_start = FALSE;
 
 	if (pattern == NULL || *pattern == '\0')
 	{
@@ -2201,7 +2206,7 @@ public int search(int search_type, constant char *pattern, int n)
 	/*
 	 * Figure out where to start the search.
 	 */
-	pos = ((search_type & SRCH_INCR) && search_incr_start != NULL_POSITION) ?
+	pos = (((search_type & SRCH_INCR) || from_incr_start) && search_incr_start != NULL_POSITION) ?
 		search_incr_start : search_pos(search_type);
 	opos = position(sindex_from_sline(jump_sline));
 	if (pos == NULL_POSITION)

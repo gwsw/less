@@ -51,6 +51,7 @@ extern lbool pasting;
 extern int no_edit_warn;
 extern lbool read_error;
 extern POSITION search_incr_start;
+extern lbool search_from_incr_start;
 extern char *first_cmd_at_prompt;
 extern lbool prompting;
 #if SHELL_ESCAPE || PIPEC
@@ -272,7 +273,14 @@ static void exec_mca(void)
 	{
 	case A_F_SEARCH:
 	case A_B_SEARCH:
+		/*
+		 * Incremental search may have scrolled; start where it started,
+		 * so we find the same match that it found.
+		 */
+		if (incr_search && !(search_type & SRCH_FIRST_FILE))
+			search_from_incr_start = TRUE;
 		multi_search(cbuf, (int) number, 0);
+		search_from_incr_start = FALSE;
 		break;
 #if HILITE_SEARCH
 	case A_FILTER:
