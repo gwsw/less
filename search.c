@@ -2096,8 +2096,17 @@ public void chg_caseless(void)
 	 */
 	if (prev_pattern(&search_info))
 	{
-		clear_pattern(&search_info);
-		(void) hist_pattern(search_info.search_type);
+		/*
+		 * Don't use the search history here: its last entry
+		 * may be a filter pattern.
+		 */
+		char *pattern = save(search_info.text);
+		(void) set_pattern(&search_info, pattern, search_info.search_type, 1);
+		free(pattern);
+#if HILITE_SEARCH
+		if (hilite_search == OPT_ONPLUS && !hide_hilite)
+			hilite_screen();
+#endif
 	}
 }
 
