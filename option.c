@@ -25,6 +25,7 @@ public lbool plusoption = FALSE;
 
 static constant char *optstring(constant char *s, char **p_str, constant char *printopt, constant char *validchars);
 static int flip_triple(int val, lbool lc);
+static void nostring(constant char *printopt);
 
 extern lbool less_is_more;
 extern int quit_at_eof;
@@ -295,6 +296,13 @@ public void scan_option(constant char *s, lbool is_env)
 			s = optstring(s, &str, printopt, o->odesc[1]);
 			if (s == NULL)
 				return;
+			if (*str == '\0' && o->odesc[1] != NULL)
+			{
+				/* Ignore invalid parameter for string option. */
+				nostring(opt_desc(o));
+				free(str);
+				return;
+			}
 			break;
 		case O_NUMBER:
 			if (set_default)
@@ -309,8 +317,10 @@ public void scan_option(constant char *s, lbool is_env)
 					pendopt = o;
 					return;
 				}
-				if (getnumc(&s, printopt, (o->otype & O_NEGOK) != 0, &n) &&
-				    !(o->otype & O_UNSUPPORTED))
+				if (!getnumc(&s, printopt, (o->otype & O_NEGOK) != 0, &n))
+					/* Ignore rest of string after invalid number. */
+					return;
+				if (!(o->otype & O_UNSUPPORTED))
 					*(o->ovar) = n;
 			}
 			break;

@@ -1229,7 +1229,8 @@ v717            fix subpattern matching with GNU regex library; remove '+'
                 preceded by number; fix 0 and dot on numeric keypad; fix
                 "invalid" action in lesskey line-edit; fix systems where
                 _POSIX_VDISABLE != 0; fix multibyte chars in TAB completion;
-                don't add cancelled commands to history.
+                don't add cancelled commands to history; handle invalid option
+                parameter.
 */
 
 char version[] = "717x";
