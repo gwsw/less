@@ -359,6 +359,8 @@
 
 * Remove "Search hit bottom" message on failed search with ^W (github #952).
 
+* Fix wrapping long lines with LESS_COLUMNS (github #954).
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710

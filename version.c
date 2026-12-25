@@ -1224,7 +1224,8 @@ v717            fix subpattern matching with GNU regex library; remove '+'
                 bad scroll at end of incremental search; fix ^F search in
                 first screen; fix search target not visible in long wrapped
                 line; fix search for text overstruck with underscore; remove
-                "Search hit bottom" message on failed search with ^W.
+                "Search hit bottom" message on failed search with ^W; fix
+                wrapping long lines with LESS_COLUMNS.
 */
 
 char version[] = "717x";

@@ -101,6 +101,7 @@ extern int status_col;
 extern int status_col_width;
 extern int linenum_width;
 extern int auto_wrap, defer_wrap;
+extern lbool narrow_screen;
 extern int bo_s_width, bo_e_width;
 extern int ul_s_width, ul_e_width;
 extern int bl_s_width, bl_e_width;
@@ -1725,7 +1726,7 @@ public void pdone(lbool endline, lbool chopped, lbool forw, lbool full_pad)
 	 * the next line is blank.  In that case the single newline output for
 	 * that blank line would be ignored!)
 	 */
-	if (end_column < sc_width + cshift || !auto_wrap || (endline && defer_wrap) || ctldisp == OPT_ON)
+	if (end_column < sc_width + cshift || !auto_wrap || narrow_screen || (endline && defer_wrap) || ctldisp == OPT_ON)
 	{
 		add_linebuf('\n', AT_NORMAL, 0);
 	} 
@@ -1754,7 +1755,7 @@ public void pdone(lbool endline, lbool chopped, lbool forw, lbool full_pad)
 	 * colored with the last char's background color before the color
 	 * reset sequence is sent. Clear the line to reset the background color.
 	 */
-	if (auto_wrap && !defer_wrap && end_column >= sc_width + cshift)
+	if (auto_wrap && !defer_wrap && !narrow_screen && end_column >= sc_width + cshift)
 		clear_after_line = TRUE;
 	set_linebuf(linebuf.end, '\0', AT_NORMAL);
 }

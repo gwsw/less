@@ -295,6 +295,7 @@ public lbool in_raw_mode = FALSE;
 
 public int auto_wrap;           /* Terminal does \r\n when write past margin */
 public int defer_wrap;          /* After printing char in last column, doesn't wrap until next char */
+public lbool narrow_screen = FALSE; /* sc_width is less than the terminal width (LESS_COLUMNS) */
 public int erase_char;          /* The user's erase char */
 public int erase2_char;         /* The user's other erase char */
 public int kill_char;           /* The user's line-kill char */
@@ -983,10 +984,15 @@ public void scrsize(void)
 	else if ((n = ltgetnum("cols", "co")) > 0)
 		sc_width = n;
 #endif
+	narrow_screen = FALSE;
 	if ((s = lgetenv("LESS_COLUMNS")) != NULL)
 	{
+		int term_width = sc_width;
 		int width = atoi(s);
 		sc_width = (width < 0) ? sc_width + width : width;
+		/* The terminal won't auto wrap at the right edge of a narrower screen. */
+		if (sc_width > 0 && sc_width < term_width)
+			narrow_screen = TRUE;
 	}
 	if (sc_width <= 0)
 		sc_width = DEF_SC_WIDTH;
