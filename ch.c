@@ -436,13 +436,10 @@ static int ch_get(void)
  */
 public void end_logfile(void)
 {
-	static lbool tried = FALSE;
-
 	if (logfile < 0)
 		return;
-	if (!tried && ch_fsize == NULL_POSITION)
+	if (ch_fsize == NULL_POSITION)
 	{
-		tried = TRUE;
 		ierror(LM(Finishing_logfile), NULL_PARG);
 		while (ch_forw_get() != EOI)
 			if (ABORT_SIGS())
