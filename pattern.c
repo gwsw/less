@@ -320,8 +320,26 @@ static lbool match_pattern1(PATTERN_TYPE pattern, constant char *tpattern, const
 		matched = re_search(pattern, line, line_len, line_off, line_len - line_off, &search_regs) >= 0;
 		if (matched)
 		{
-			*sp++ = line + search_regs.start[0];
-			*ep++ = line + search_regs.end[0];
+			int i;
+			int ecount;
+			for (ecount = (int) search_regs.num_regs;  ecount > 0;  ecount--)
+				if (search_regs.start[ecount-1] >= 0)
+					break;
+			if (ecount >= nsp)
+				ecount = nsp-1;
+			for (i = 0;  i < ecount;  i++)
+			{
+				if (search_regs.start[i] < 0)
+				{
+					*sp++ = *ep++ = line;
+				} else
+				{
+					*sp++ = line + search_regs.start[i];
+					*ep++ = line + search_regs.end[i];
+				}
+			}
+			free(search_regs.start);
+			free(search_regs.end);
 		}
 	}
 #endif
