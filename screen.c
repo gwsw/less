@@ -77,8 +77,8 @@ extern int fd0;
  * The value of a c_cc entry that disables that special char.
  * This is 0 on some systems (e.g. Linux) but not all (e.g. 0xff on BSD).
  */
-#if defined(_POSIX_VDISABLE) && _POSIX_VDISABLE != -1
-#define TTY_VDISABLE _POSIX_VDISABLE
+#if defined(_POSIX_VDISABLE)
+#define TTY_VDISABLE ((_POSIX_VDISABLE == -1) ? 0 : _POSIX_VDISABLE)
 #else
 #define TTY_VDISABLE 0
 #endif
