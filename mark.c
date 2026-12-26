@@ -201,9 +201,9 @@ static struct mark * getmark(char c)
 		break;
 	case '.': case ':':
 		/*
-		 * Top line on screen.
+		 * Top line on screen (below any header).
 		 */
-		m = get_where_mark(&sm, TOP);
+		m = get_where_mark(&sm, top_text_sline());
 		break;
 	case ';':
 		/*
@@ -283,6 +283,9 @@ public void setmark(char c, int where, LINENUM linenum)
 
 	if (linenum == 0)
 	{
+		/* Don't mark a line hidden under the header. */
+		if (where == TOP)
+			where = top_text_sline();
 		get_scrpos(&scrpos, where);
 		if (scrpos.pos == NULL_POSITION)
 		{

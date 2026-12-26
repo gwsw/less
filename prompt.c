@@ -555,12 +555,12 @@ static constant char * wherechar(char constant *p, int *wp)
 	case 'b': case 'd': case 'l': case 'p': case 'P':
 		switch (*++p)
 		{
-		case 't':   *wp = TOP;                  break;
+		case 't':   *wp = sindex_from_sline(top_text_sline()); break;
 		case 'm':   *wp = MIDDLE;               break;
 		case 'b':   *wp = BOTTOM;               break;
 		case 'B':   *wp = BOTTOM_PLUS_ONE;      break;
 		case 'j':   *wp = sindex_from_sline(jump_sline); break;
-		default:    *wp = TOP;  p--;            break;
+		default:    *wp = sindex_from_sline(top_text_sline()); p--; break;
 		}
 	}
 	return (p);

@@ -27,6 +27,8 @@ static int table_size = 0;
 extern int sc_height;
 extern int hshift;
 extern int shell_lines;
+extern int header_lines;
+extern POSITION header_start_pos;
 
 /*
  * Return the starting file position of a line displayed on the screen.
@@ -247,6 +249,18 @@ public void get_scrpos_pos(struct scrpos *scrpos, int sline, POSITION pos)
 public void get_scrpos(struct scrpos *scrpos, int sline)
 {
 	get_scrpos_pos(scrpos, sline, NULL_POSITION);
+}
+
+/*
+ * Return the screen line of the top line of file text on the screen.
+ * If there is a header, this is the first line after the header.
+ */
+public int top_text_sline(void)
+{
+	if (header_lines > 0 && header_lines < sc_height-1 &&
+	    position(TOP) != header_start_pos)
+		return (header_lines + 1);
+	return (TOP);
 }
 
 /*

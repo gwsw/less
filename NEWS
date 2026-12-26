@@ -376,6 +376,11 @@
 
 * Print error message on invalid option parameter (github #960).
 
+* Make m command with --header mark first visible line (github #961)
+
+* Make J command with --header stop scrolling before final line in file
+  disappears under the header.
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710
