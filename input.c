@@ -45,9 +45,10 @@ extern int show_attn;
  */
 static void init_status_col(POSITION base_pos, POSITION disp_pos, POSITION edisp_pos, POSITION eol_pos)
 {
-	int hl_before = (chop_line() && disp_pos != NULL_POSITION) ?
-	    is_hilited_attr(base_pos, disp_pos, TRUE, NULL) : 0;
-	int hl_after = (chop_line() && edisp_pos != NULL_POSITION) ?
+	lbool chopped = (chop_line() || hshift > 0);
+	int hl_before = !chopped ? 0 :
+	    is_hilited_attr(base_pos, (disp_pos != NULL_POSITION) ? disp_pos : eol_pos, TRUE, NULL);
+	int hl_after = (chopped && edisp_pos != NULL_POSITION) ?
 	    is_hilited_attr(edisp_pos, eol_pos, TRUE, NULL) : 0;
 	int attr;
 	char ch = '\0'; /* Silence warning on older gcc versions */

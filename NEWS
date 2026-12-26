@@ -389,6 +389,9 @@
 
 * Make mark letter on empty line appear in status column (github #964).
 
+* Fix missing < mark in status column when line is fully left-shifted
+  (github #965).
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710
