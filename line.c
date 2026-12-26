@@ -311,7 +311,7 @@ static void pshift(size_t end)
 {
 	size_t i;
 	for (i = linebuf.print;  i < end;  i++)
-		if (linebuf.attr[i] == AT_ANSI)
+		if (linebuf.attr[i] & AT_ANSI)
 			xbuf_add_char(&shifted_ansi, linebuf.buf[i]);
 }
 
