@@ -994,6 +994,19 @@ static lbool fits_on_screen(int w, int a)
 }
 
 /*
+ * If there is a mark at pos, mark the line in the status column or status line.
+ */
+public void pcheck_mark(POSITION pos)
+{
+	if ((status_col || status_line) && pos != NULL_POSITION)
+	{
+		char c = posmark(pos);
+		if (c != '\0')
+			line_mark_char = c;
+	}
+}
+
+/*
  * Append a character and attribute to the line buffer.
  */
 #define STORE_CHAR(ch,a,rep,pos) \
@@ -1163,12 +1176,7 @@ static int store_char(LWCHAR ch, int a, constant char *rep, POSITION pos)
 			}
 		}
 	}
-	if ((status_col || status_line) && pos != NULL_POSITION)
-	{
-		char c = posmark(pos);
-		if (c != '\0')
-			line_mark_char = c;
-	}
+	pcheck_mark(pos);
 	return (0);
 }
 
@@ -1619,8 +1627,9 @@ public int pflushmbc(void)
 
 /*
  * Switch to normal attribute at end of line.
+ * If full_pad is true, first fill out the line with spaces (for --status-line).
  */
-static void add_attr_normal(void)
+static void add_attr_normal(lbool full_pad)
 {
 	if (line_ansi != NULL)
 	{
@@ -1637,6 +1646,12 @@ static void add_attr_normal(void)
 			break;
 		}
 		clear_line_ansi();
+	}
+	/* Pad before adding the SGR reset below. */
+	if (full_pad)
+	{
+		while (end_column < sc_width + cshift)
+			add_linebuf(' ', line_mark_attr, 1);
 	}
 	if (ctldisp != OPT_ONPLUS || !is_ansi_end('m'))
 		return;
@@ -1694,7 +1709,7 @@ public void pdone(lbool endline, lbool chopped, lbool forw, lbool full_pad)
 				clear_line_ansi();
 			in_osc8_link = right_in_osc8;
 		}
-		add_attr_normal();
+		add_attr_normal(FALSE);
 		while (end_column < sc_width-1 + cshift) 
 		{
 			/*
@@ -1711,7 +1726,7 @@ public void pdone(lbool endline, lbool chopped, lbool forw, lbool full_pad)
 		inc_end_column(1); /* assume rscroll_char is single-width */
 	} else
 	{
-		add_attr_normal();
+		add_attr_normal(status_line && (line_mark_attr != 0 || full_pad));
 	}
 
 	/*

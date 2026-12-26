@@ -320,6 +320,7 @@ get_forw_line:
 		pappend_b(' ', ch_tell()-1, TRUE);
 	}
 #endif
+	pcheck_mark(curr_pos); /* in case line is empty */
 	pdone(endline, rscroll && chopped, rforw, full_pad);
 
 #if HILITE_SEARCH
@@ -601,6 +602,7 @@ get_back_line:
 		}
 	}
 
+	pcheck_mark(begin_new_pos); /* in case line is empty */
 	pdone(endline, chopped, FALSE, FALSE);
 
 #if HILITE_SEARCH
