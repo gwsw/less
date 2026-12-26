@@ -56,6 +56,7 @@ static struct ansi_state *line_ansi = NULL;
 static lbool ansi_in_line;
 static int ff_starts_line;
 static int line_mark_attr;
+static char line_mark_char; /* Mark letter of a mark in the chars stored in linebuf */
 static int cshift;   /* Current left-shift of output line buffer */
 public int hshift;   /* Desired left-shift of output line buffer */
 public int tabstops[TABSTOP_MAX] = { 0 }; /* Custom tabstops */
@@ -122,6 +123,7 @@ static POSITION mbc_pos;
 static size_t saved_line_end;
 static int saved_end_column;
 static lbool saved_in_osc8_link;
+static char saved_line_mark_char;
 
 /* Configurable color map */
 struct color_map { int attr; char color[12]; };
@@ -379,6 +381,7 @@ public void prewind(lbool contig)
 	ff_starts_line = -1;
 	clear_after_line = FALSE;
 	line_mark_attr = 0;
+	line_mark_char = '\0';
 	line_pos = NULL_POSITION;
 	xbuf_reset(&last_ansi);
 	for (ax = 0;  ax < NUM_LAST_ANSIS;  ax++)
@@ -459,6 +462,8 @@ public void plinestart(POSITION pos)
 		linenum = find_linenum(pos);
 	}
 	linebuf.pfx_end = 0;
+	line_mark_attr = 0;
+	line_mark_char = '\0';
 
 	/*
 	 * Display a status column if the -J option is set.
@@ -529,6 +534,7 @@ public void pshift_all(void)
 {
 	pshift(linebuf.end);
 	linebuf.end = linebuf.print;
+	line_mark_char = '\0'; /* the marked char (if any) was discarded */
 	end_column = (int) linebuf.pfx_end; /*{{type-issue}}*/
 	line_pos = NULL_POSITION;
 	/*
@@ -707,6 +713,7 @@ public void savec(void)
 	saved_line_end = linebuf.end;
 	saved_end_column = end_column;
 	saved_in_osc8_link = in_osc8_link;
+	saved_line_mark_char = line_mark_char;
 }
 
 /*
@@ -723,6 +730,7 @@ public void loadc(void)
 	 * discarded, so restore the link state as of that position.
 	 */
 	in_osc8_link = saved_in_osc8_link;
+	line_mark_char = saved_line_mark_char;
 	if (line_ansi != NULL)
 	{
 		/*
@@ -1159,11 +1167,7 @@ static int store_char(LWCHAR ch, int a, constant char *rep, POSITION pos)
 	{
 		char c = posmark(pos);
 		if (c != '\0')
-		{
-			line_mark_attr = AT_HILITE|AT_COLOR_MARK;
-			if (status_col)
-				set_status_col(c, line_mark_attr);
-		}
+			line_mark_char = c;
 	}
 	return (0);
 }
@@ -1647,6 +1651,12 @@ static void add_attr_normal(void)
 public void pdone(lbool endline, lbool chopped, lbool forw, lbool full_pad)
 {
 	(void) pflushmbc();
+	if (line_mark_char != '\0')
+	{
+		line_mark_attr = AT_HILITE|AT_COLOR_MARK;
+		if (status_col)
+			set_status_col(line_mark_char, line_mark_attr);
+	}
 	linebuf.prev_end = (!endline && !chopped) ? linebuf.end : 0;
 
 	if (pendc && (pendc != '\r' || !endline))

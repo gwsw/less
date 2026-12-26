@@ -1231,7 +1231,8 @@ v717            fix subpattern matching with GNU regex library; remove '+'
                 _POSIX_VDISABLE != 0; fix multibyte chars in TAB completion;
                 don't add cancelled commands to history; handle invalid option
                 parameter; fix m and J commands with --header; fix -F with
-                --header; fix click on OSC 8 link with header columns.
+                --header; fix click on OSC 8 link with header columns; fix
+                bad mark letter in status column.
 */
 
 char version[] = "717x";
