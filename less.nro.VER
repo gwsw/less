@@ -630,7 +630,7 @@ Like the _ (underscore) command, but takes a long option name
 rather than a single option letter.
 You must press ENTER or RETURN after typing the option name.
 .IP +\fIcmd\fP
-Causes the specified cmd to be executed each time a new file is examined.
+Causes the specified cmd to be executed the first time a new file is examined.
 For example, +G causes
 .B less
 to initially display each file starting at the end
@@ -2237,8 +2237,8 @@ and +/xyz tells it to start at the first occurrence of "xyz" in the file.
 As a special case, +<number> acts like +<number>g;
 that is, it starts the display at the specified line number
 (however, see the caveat under the "g" command above).
-If the option starts with ++, the initial command applies to
-every file being viewed, not just the first one.
+If the option starts with ++, the initial command is applied the first time
+every new file (not just the first one) is viewed.
 The + command described previously
 may also be used to set (or change) an initial command for every file.
 Also see the

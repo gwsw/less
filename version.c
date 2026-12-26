@@ -1235,7 +1235,7 @@ v717            fix subpattern matching with GNU regex library; remove '+'
                 bad mark letter in status column; fix status column on marked
                 empty line; fix < in status column when line is shifted; fix
                 bad wrapping with --wordwrap and invalid UTF-8; remove
-                inappropriate "Search hit bottom" message.
+                inappropriate "Search hit bottom" message; fix ++ option.
 */
 
 char version[] = "717x";

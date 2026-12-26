@@ -33,6 +33,7 @@ struct ifile {
 	int h_index;                    /* Index within command line list */
 	int h_hold;                     /* Hold count */
 	lbool h_opened;                 /* Has this ifile been opened? */
+	lbool h_viewed;                 /* Has it been viewed (not just opened by edit_list)? */
 	struct scrpos h_scrpos;         /* Saved position within the file */
 	FILE *h_altpipe;                /* Alt pipe */
 	char *h_altfilename;            /* Alt filename */
@@ -48,7 +49,7 @@ struct ifile {
 /*
  * Anchor for linked list.
  */
-static struct ifile anchor = { &anchor, &anchor, NULL, NULL, NULL, 0, 0, '\0',
+static struct ifile anchor = { &anchor, &anchor, NULL, NULL, NULL, 0, 0, FALSE, FALSE,
 				{ NULL_POSITION, 0 }, NULL, NULL };
 static int ifiles = 0;
 
@@ -110,6 +111,7 @@ static struct ifile * new_ifile(constant char *filename, struct ifile *prev)
 	p->h_rfilename = lrealpath(filename);
 	p->h_scrpos.pos = NULL_POSITION;
 	p->h_opened = FALSE;
+	p->h_viewed = FALSE;
 	p->h_hold = 0;
 	p->h_filestate = NULL;
 	p->h_altfilename = NULL;
@@ -300,6 +302,18 @@ public void set_open(IFILE ifile)
 public lbool opened(IFILE ifile)
 {
 	return (int_ifile(ifile)->h_opened);
+}
+
+/*
+ * Mark the ifile as viewed, and return whether it had already been viewed.
+ * A file opened only to check that it can be opened (see edit_list)
+ * does not count as viewed.
+ */
+public lbool set_viewed(IFILE ifile)
+{
+	lbool was_viewed = int_ifile(ifile)->h_viewed;
+	int_ifile(ifile)->h_viewed = TRUE;
+	return (was_viewed);
 }
 
 public void hold_ifile(IFILE ifile, int incr)

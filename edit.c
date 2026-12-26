@@ -58,6 +58,7 @@ static int save_hshift;
 static int save_bs_mode;
 static int save_proc_backspace;
 static IFILE help_from_ifile = NULL_IFILE;
+static lbool trial_edit = FALSE; /* edit_list is opening files just to check them */
 
 /*
  * Textlist functions deal with a list of words separated by spaces.
@@ -262,6 +263,18 @@ static void check_modelines(void)
 			break;
 		check_modeline(line);
 	}
+}
+
+/*
+ * Queue the ++cmd command (every_first_cmd) to run on a file,
+ * but only the first time the file is viewed.
+ */
+static void queue_every_first_cmd(IFILE ifile)
+{
+	if (set_viewed(ifile) || every_first_cmd == NULL)
+		return;
+	ungetsc(every_first_cmd);
+	ungetcc_end_command();
 }
 
 /*
@@ -725,11 +738,8 @@ public int edit_ifile(IFILE ifile)
 			}
 		}
 #endif
-		if (every_first_cmd != NULL)
-		{
-			ungetsc(every_first_cmd);
-			ungetcc_end_command();
-		}
+		if (!trial_edit) /* see edit_list */
+			queue_every_first_cmd(ifile);
 	}
 	if (is_tty)
 		check_modelines();
@@ -818,7 +828,10 @@ public int edit_list(char *filelist)
 			 * Save a copy of the name, since a later get_ifile
 			 * may replace the ifile's name with a shorter one.
 			 */
-			if (edit(qfilename) == 0 && good_filename == NULL)
+			trial_edit = TRUE;
+			r = edit(qfilename);
+			trial_edit = FALSE;
+			if (r == 0 && good_filename == NULL)
 				good_filename = save(get_filename(curr_ifile));
 			free(qfilename);
 		}
@@ -836,9 +849,11 @@ public int edit_list(char *filelist)
 	{
 		/*
 		 * Trying to edit the current file; don't reopen it.
+		 * If it was first opened above, ++cmd was not queued, so queue it now.
 		 */
 		unsave_ifile(save_ifile);
 		free(good_filename);
+		queue_every_first_cmd(curr_ifile);
 		return (0);
 	}
 	reedit_ifile(save_ifile);

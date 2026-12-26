@@ -20,6 +20,8 @@
 
 * Allow -+ and --+ option syntax to work on numeric options.
 
+* Fix bugs in ++ option, and make it apply only once per file.
+
 * Add --time-file-size option (github #815).
 
 * Add --no-underline-header option (github #841).

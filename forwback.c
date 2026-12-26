@@ -514,6 +514,7 @@ public void forward(int n, lbool force, lbool only_last, lbool to_newline)
 {
 	POSITION pos;
 
+	(void) make_initial_display();
 	if (get_quit_at_eof() && eof_displayed(FALSE) && !(ch_getflags() & CH_HELPFILE))
 	{
 		/*
@@ -565,6 +566,7 @@ public void backward(int n, lbool force, lbool only_last, lbool to_newline)
 {
 	POSITION pos;
 
+	(void) make_initial_display();
 	if (past_eof)
 		force = TRUE;
 	pos = position(TOP);
