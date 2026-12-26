@@ -1886,16 +1886,33 @@ public void osc8_search(int search_type, constant char *param, int matches)
 public lbool osc8_click(int sindex, int col)
 {
 #if OSC8_LINK
-	POSITION linepos = position(sindex);
+	POSITION linepos;
 	POSITION clickpos;
 	constant char *line;
 	size_t line_len;
 	int matches = 1;
 	int r;
+	int pfx_width = (int) line_pfx_width();
+	int save_hshift = hshift;
 
+	if (col < pfx_width) /* click on line number or status column */
+		return FALSE;
+	if (sindex < header_lines)
+	{
+		/* Header lines are drawn from header_start_pos (see overlay_header). */
+		int ln;
+		linepos = header_start_pos;
+		for (ln = 0;  ln < sindex && linepos != NULL_POSITION;  ln++)
+			linepos = forw_line(linepos, NULL, NULL);
+	} else
+		linepos = position(sindex);
 	if (linepos == NULL_POSITION)
 		return FALSE;
+	/* Header columns are drawn without horizontal shift. */
+	if (col < pfx_width + header_cols)
+		hshift = 0;
 	clickpos = pos_from_col(linepos, col, NULL_POSITION, -1);
+	hshift = save_hshift;
 	if (clickpos == NULL_POSITION)
 		return FALSE;
 	linepos = beginning_of_line(linepos);

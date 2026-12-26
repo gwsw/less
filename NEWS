@@ -383,6 +383,8 @@
 
 * Make -F work with --header (github #602).
 
+* Fix click on OSC 8 link with header columns.
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710
