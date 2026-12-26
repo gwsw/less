@@ -1661,8 +1661,11 @@ static int search_range(POSITION pos, POSITION endpos, int search_type, int matc
 					 * Wrap-around was successful. Clear
 					 * the flag so we don't wrap again, and
 					 * continue the search at new pos.
+					 * Don't report the wrap for an incremental search; if the
+					 * search is accepted it is done again without SRCH_INCR.
 					 */
-					search_wrapped = TRUE;
+					if (!(search_type & SRCH_INCR))
+						search_wrapped = TRUE;
 					search_type &= ~SRCH_WRAP;
 					linenum = find_linenum(pos);
 					continue;
@@ -1869,6 +1872,7 @@ public void osc8_search(int search_type, constant char *param, int matches)
 	osc8_search_param = NULL;
 	if (match != 0)
 	{
+		search_wrapped = FALSE; /* don't report a wrap if the search failed */
 		error(LM(OSC_8_link_not_found), NULL_PARG);
 		return;
 	}

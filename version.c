@@ -1234,7 +1234,8 @@ v717            fix subpattern matching with GNU regex library; remove '+'
                 --header; fix click on OSC 8 link with header columns; fix
                 bad mark letter in status column; fix status column on marked
                 empty line; fix < in status column when line is shifted; fix
-                bad wrapping with --wordwrap and invalid UTF-8.
+                bad wrapping with --wordwrap and invalid UTF-8; remove
+                inappropriate "Search hit bottom" message.
 */
 
 char version[] = "717x";
