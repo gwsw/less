@@ -206,6 +206,17 @@ static POSITION curr_byte(int where)
  * question mark followed by a single letter.
  * Here we decode that letter and return the appropriate boolean value.
  */
+/*
+ * Return the name of the file that the filename escapes refer to:
+ * the current file, or while viewing help, the file help was invoked from.
+ * Return NULL if there is no such file.
+ */
+static constant char * pr_filename(void)
+{
+	IFILE ifile = percent_ifile();
+	return (ifile == NULL_IFILE) ? NULL : get_filename(ifile);
+}
+
 static lbool cond(char c, int where)
 {
 	POSITION len;
@@ -221,8 +232,9 @@ static lbool cond(char c, int where)
 	case 'e': /* At end of file? */
 		return (eof_displayed(FALSE));
 	case 'f': /* Filename known? */
-	case 'g':
-		return (strcmp(get_filename(curr_ifile), "-") != 0);
+	case 'g': {
+		constant char *fn = pr_filename();
+		return (fn != NULL && strcmp(fn, "-") != 0); }
 	case 'l': /* Line number known? */
 	case 'd': /* Same as l */
 		if (!linenums)
@@ -335,13 +347,26 @@ static void protochar(char c, int where)
 		break;
 #endif
 	case 'f': /* File name */
-		ap_estr(get_filename(curr_ifile), TRUE);
+		fn = pr_filename();
+		if (fn == NULL)
+			ap_quest();
+		else
+			ap_estr(fn, TRUE);
 		break;
 	case 'F': /* Last component of file name */
-		ap_estr(last_component(get_filename(curr_ifile)), TRUE);
+		fn = pr_filename();
+		if (fn == NULL)
+			ap_quest();
+		else
+			ap_estr(last_component(fn), TRUE);
 		break;
 	case 'g': /* Shell-escaped file name */
-		fn = get_filename(curr_ifile);
+		fn = pr_filename();
+		if (fn == NULL)
+		{
+			ap_quest();
+			break;
+		}
 		s = shell_quote(fn);
 		if (s == NULL)
 		{
@@ -365,7 +390,13 @@ static void protochar(char c, int where)
 		}
 		break;
 	case 'G': /* Shell-escaped last component of file name */
-		s = shell_quote(last_component(get_filename(curr_ifile)));
+		fn = pr_filename();
+		if (fn == NULL)
+		{
+			ap_quest();
+			break;
+		}
+		s = shell_quote(last_component(fn));
 		if (s == NULL)
 		{
 			quote_failed = TRUE;

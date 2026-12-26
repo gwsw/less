@@ -402,7 +402,8 @@
 
 * Recognize TAB as a spacing char in modelines (github #969).
 
-* Fix expansion of % in shell command while viewing help (github #970).
+* Fix expansion of % in ! command while viewing help (github #970),
+  and expansion of %f, %F, %g and %G in # command.
 
 ======================================================================
 
