@@ -1233,7 +1233,8 @@ v717            fix subpattern matching with GNU regex library; remove '+'
                 parameter; fix m and J commands with --header; fix -F with
                 --header; fix click on OSC 8 link with header columns; fix
                 bad mark letter in status column; fix status column on marked
-                empty line; fix < in status column when line is shifted.
+                empty line; fix < in status column when line is shifted; fix
+                bad wrapping with --wordwrap and invalid UTF-8.
 */
 
 char version[] = "717x";

@@ -392,6 +392,9 @@
 * Fix missing < mark in status column when line is fully left-shifted
   (github #965).
 
+* Fix inconsistent wrapping with --wordwrap and invalid UTF-8
+  (github #966).
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710

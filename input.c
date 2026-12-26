@@ -218,7 +218,13 @@ get_forw_line:
 			new_pos = ch_tell();
 			if (backchars > 0 && (nochop || !chop_line()) && hshift == 0)
 			{
-				new_pos -= backchars + (c == '\n' ? 1 : 0);
+				if (wordwrap && wrap_pos != NULL_POSITION)
+				{
+					/* Wrap at the last space. */
+					new_pos = wrap_pos;
+					loadc();
+				} else
+					new_pos -= backchars + (c == '\n' ? 1 : 0);
 				endline = FALSE;
 				edisp_pos = new_pos;
 			} else
