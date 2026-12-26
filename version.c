@@ -1230,7 +1230,8 @@ v717            fix subpattern matching with GNU regex library; remove '+'
                 "invalid" action in lesskey line-edit; fix systems where
                 _POSIX_VDISABLE != 0; fix multibyte chars in TAB completion;
                 don't add cancelled commands to history; handle invalid option
-                parameter; fix m and J commands with --header.
+                parameter; fix m and J commands with --header; fix -F with
+                --header.
 */
 
 char version[] = "717x";

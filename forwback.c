@@ -46,6 +46,7 @@ extern int past_eof;
 extern int no_underline_header;
 extern POSITION header_start_pos;
 extern lbool getting_one_screen;
+extern int quit_if_one_screen;
 #if HILITE_SEARCH
 #endif
 #if TAGS
@@ -394,9 +395,11 @@ public void forw(int n, POSITION pos, lbool force, lbool only_last, lbool to_new
 		 * was given.  These options can cause us to
 		 * start the display after the beginning of the file,
 		 * and it is not appropriate to squish in that case.
+		 * Also don't squish if there are headers to overlay,
+		 * unless -F is set, since then we probably quit after this screen.
 		 */
 		if (first_time && pos == NULL_POSITION && !top_scroll && 
-		    header_lines == 0 && header_cols == 0 &&
+		    ((header_lines == 0 && header_cols == 0) || quit_if_one_screen) &&
 #if TAGS
 		    tagoption == NULL &&
 #endif
@@ -416,8 +419,9 @@ public void forw(int n, POSITION pos, lbool force, lbool only_last, lbool to_new
 		eof_bell();
 	else if (do_repaint)
 		repaint();
-	else
+	else if (!squished)
 	{
+		/* If squished, the screen will be repainted (with headers) later. */
 		overlay_header();
 		/* lower_left(); {{ considered harmful? }} */
 	}

@@ -381,6 +381,8 @@
 * Make J command with --header stop scrolling before final line in file
   disappears under the header.
 
+* Make -F work with --header (github #602).
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710
