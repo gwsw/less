@@ -174,7 +174,15 @@ static void modeline_option(constant char *str, size_t opt_len)
 }
 
 /*
- * String length, terminated by option separator (space or colon).
+ * Is a character white space in a modeline?
+ */
+static lbool is_modeline_space(char c)
+{
+	return (c == ' ' || c == '\t');
+}
+
+/*
+ * String length, terminated by option separator (space, tab or colon).
  * Space/colon can be escaped with backspace.
  */
 static size_t modeline_option_len(constant char *str)
@@ -187,7 +195,7 @@ static size_t modeline_option_len(constant char *str)
 			esc = FALSE;
 		else if (*s == '\\')
 			esc = TRUE;
-		else if (*s == ' ' || *s == ':') /* separator */
+		else if (is_modeline_space(*s) || *s == ':') /* separator */
 			break;
 	}
 	return ptr_diff(s, str);
@@ -231,9 +239,9 @@ static void check_modeline(constant char *line)
 			if (pline == NULL) /* pgm is not in this line */
 				break;
 			str = skipspc(pline + strlen(*pgm));
-			if (pline == line || pline[-1] == ' ')
+			if (pline == line || is_modeline_space(pline[-1]))
 			{
-				if (strncmp(str, "set ", 4) == 0)
+				if (strncmp(str, "set", 3) == 0 && is_modeline_space(str[3]))
 					modeline_options(str+4, ':');
 				else if (pgm != &pgms[0]) /* "less:" requires "set" */
 					modeline_options(str, '\0');
