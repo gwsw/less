@@ -59,6 +59,7 @@ static int save_bs_mode;
 static int save_proc_backspace;
 static IFILE help_from_ifile = NULL_IFILE;
 static lbool trial_edit = FALSE; /* edit_list is opening files just to check them */
+static IFILE trial_modelines_ifile = NULL_IFILE; /* trial-opened file whose modelines were skipped */
 
 /*
  * Textlist functions deal with a list of words separated by spaces.
@@ -750,7 +751,12 @@ public int edit_ifile(IFILE ifile)
 			queue_every_first_cmd(ifile);
 	}
 	if (is_tty)
-		check_modelines();
+	{
+		if (trial_edit) /* see edit_list */
+			trial_modelines_ifile = ifile;
+		else
+			check_modelines();
+	}
 
 	flush();
 	read_error = FALSE;
@@ -819,6 +825,7 @@ public int edit_list(char *filelist)
 	 */
 	init_textlist(&tl_files, filelist);
 	filename = NULL;
+	trial_modelines_ifile = NULL_IFILE;
 	while ((filename = forw_textlist(&tl_files, filename)) != NULL)
 	{
 		gfilelist = lglob(filename);
@@ -858,10 +865,13 @@ public int edit_list(char *filelist)
 		/*
 		 * Trying to edit the current file; don't reopen it.
 		 * If it was first opened above, ++cmd was not queued, so queue it now.
+		 * Likewise apply its modelines if they were skipped above.
 		 */
 		unsave_ifile(save_ifile);
 		free(good_filename);
 		queue_every_first_cmd(curr_ifile);
+		if (trial_modelines_ifile == curr_ifile)
+			check_modelines();
 		return (0);
 	}
 	reedit_ifile(save_ifile);
