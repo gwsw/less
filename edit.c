@@ -330,6 +330,18 @@ static void end_help(IFILE ifile)
 }
 
 /*
+ * Return the file that "%" refers to.
+ * This is the current file, except that while the help file is displayed,
+ * it is the file from which help was invoked (or NULL_IFILE if none).
+ */
+public IFILE percent_ifile(void)
+{
+	if (curr_ifile != NULL_IFILE && (ch_getflags() & CH_HELPFILE))
+		return (help_from_ifile);
+	return (curr_ifile);
+}
+
+/*
  * Close a pipe opened via popen.
  */
 public void close_pipe(FILE *pipefd)

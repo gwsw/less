@@ -402,6 +402,8 @@
 
 * Recognize TAB as a spacing char in modelines (github #969).
 
+* Fix expansion of % in shell command while viewing help (github #970).
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710

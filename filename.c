@@ -436,7 +436,7 @@ static ssize_t fexpand_copy(constant char *fr, char *to)
 		}
 		if (expand)
 		{
-			IFILE ifile = (*fr == '%') ? curr_ifile : (*fr == '#') ? old_ifile : NULL_IFILE;
+			IFILE ifile = (*fr == '%') ? percent_ifile() : (*fr == '#') ? old_ifile : NULL_IFILE;
 			if (ifile == NULL_IFILE)
 				xcpy_char(&xp, *fr);
 			else
