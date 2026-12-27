@@ -1732,7 +1732,7 @@ screen width, \&.3 is three tenths of the screen width, and so on.
 If the number is specified as a fraction, the actual number of
 scroll positions is recalculated if the terminal window is resized.
 The default is half of the screen width.
-.IP "\fB\-\-autosave=\fP\fIactions\fP
+.IP "\fB\-\-autosave=\fP\fIactions\fP"
 Normally, the history file is saved only when
 .B less
 exits.
@@ -1756,7 +1756,7 @@ Can be set to "-" to specify the default, that only exiting
 will cause the history file to be saved.
 Note that, depending on your shell, if you specify this option on the 
 command line, the "!" and "*" characters may need to be escaped or quoted.
-.IP "\fB\-\-cmd=\fP\fIcommands\fP
+.IP "\fB\-\-cmd=\fP\fIcommands\fP"
 The specified string is taken to be an initial command to
 .BR less .
 This is similar to specifying "+\fIcommands\fP", except that
@@ -1772,7 +1772,7 @@ option, while
 commands specified by the \fB+\fP option are executed even if
 .B less
 exits immediately.
-.IP "\fB\-\-emouse=\fP\fIfeatures\fP
+.IP "\fB\-\-emouse=\fP\fIfeatures\fP"
 \fIfeatures\fP is a comma-separated list of mouse features to be enabled,
 selected from this list:
 .RS
@@ -3287,7 +3287,7 @@ String to be appended to a directory name in filename completion
 (default "\e" on MS-DOS, Windows, and OS/2; otherwise "/").
 .IP LESSUTFBINFMT
 Format for displaying non-printable Unicode code points.
-.IP LESSUTFCHARDEF 
+.IP LESSUTFCHARDEF
 Overrides the type of specified Unicode characters.
 .IP LESS_COLUMNS
 Sets the number of columns on the screen.
