@@ -1237,6 +1237,7 @@ v717  12/26/26  fix subpattern matching with GNU regex library; remove '+'
                 bad wrapping with --wordwrap and invalid UTF-8; remove
                 inappropriate "Search hit bottom" message; fix ++ option;
                 accept TAB as space in modelines; fix % in shell cmd from help.
+v718
 */
 
-char version[] = "717";
+char version[] = "718x";
