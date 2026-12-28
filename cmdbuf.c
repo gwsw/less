@@ -983,7 +983,7 @@ static int cmd_edit(char c, lbool stay_in_completion)
 /*
  * Insert a string into the command buffer, at the current position.
  */
-static int cmd_istr(constant char *str)
+static int cmd_istr(constant char *str, lbool literal_filename)
 {
 	constant char *endline = str + strlen(str);
 	constant char *s;
@@ -994,6 +994,17 @@ static int cmd_istr(constant char *str)
 	{
 		constant char *os = s;
 		step_charc(&s, +1, endline);
+		/* A completed name is literal, even if it contains % or #. */
+		if (literal_filename && s == os + 1 && (*os == '%' || *os == '#'))
+		{
+			if (strlen(cmdbuf) + 2 >= sizeof(cmdbuf)-1)
+			{
+				lbell();
+				action = CC_ERROR;
+				break;
+			}
+			(void) cmd_ichar(os, 1);
+		}
 		action = cmd_ichar(os, ptr_diff(s, os));
 		if (action != CC_OK)
 			break;
@@ -1253,7 +1264,7 @@ static int cmd_complete(int action)
 		 * Insert the original (uncompleted) filename.
 		 */
 		in_completion = FALSE;
-		if (cmd_istr(tk_original) != CC_OK)
+		if (cmd_istr(tk_original, FALSE) != CC_OK)
 			goto fail;
 	} else
 	{
@@ -1262,7 +1273,7 @@ static int cmd_complete(int action)
 		/*
 		 * Insert trial completion.
 		 */
-		if (cmd_istr(tk_trial) != CC_OK)
+		if (cmd_istr(tk_trial, curr_mlist == ml_examine) != CC_OK)
 			goto fail;
 		/*
 		 * If it is a directory, append a slash.
@@ -1279,7 +1290,7 @@ static int cmd_complete(int action)
 			s = lgetenv("LESSSEPARATOR");
 			if (s == NULL)
 				s = PATHNAME_SEP;
-			if (cmd_istr(s) != CC_OK)
+			if (cmd_istr(s, FALSE) != CC_OK)
 				goto fail;
 		}
 	}

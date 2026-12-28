@@ -123,6 +123,10 @@ static void env_setup(EnvBuf* env, char* const* prog_env, int interactive) {
 			log_env(tc->name, strlen(tc->name), tc->value);
 		}
 	}
+	/* make check supplies the lessecho built alongside less_t. */
+	const char* lessecho = getenv("LESSECHO");
+	if (lessecho != NULL && get_envp(prog_env, "LESSECHO") == NULL)
+		env_addpair(env, "LESSECHO", lessecho);
 	for (envp = prog_env; *envp != NULL; ++envp) {
 		const char* ename = *envp;
 		const char* eq = strchr(ename, '=');
