@@ -2054,43 +2054,102 @@ public void null_line(void)
 public POSITION forw_raw_line_len(POSITION curr_pos, size_t read_len, constant char **linep, size_t *line_lenp)
 {
 	size_t n;
-	int c;
 	POSITION new_pos;
+	lbool store;
+	lbool first = TRUE;
 
-	if (curr_pos == NULL_POSITION || ch_seek(curr_pos) ||
-		(c = ch_forw_get()) == EOI)
+	if (curr_pos == NULL_POSITION || ch_seek(curr_pos))
 		return (NULL_POSITION);
 
 	set_line_contig_pos(NULL_POSITION);
+	store = (linep != NULL || line_lenp != NULL ||
+	         (read_len != size_t_null && read_len > 0));
 	n = 0;
 	for (;;)
 	{
-		if (c == '\n' || c == EOI || ABORT_SIGS())
+		size_t avail;
+		size_t take;
+		constant unsigned char *span = ch_forw_span(&avail);
+		constant unsigned char *nl;
+
+		if (span == NULL)
 		{
+			if (first)
+				return (NULL_POSITION);
 			new_pos = ch_tell();
 			break;
 		}
-		if (n >= size_linebuf-1)
+		first = FALSE;
+		if (ABORT_SIGS())
 		{
-			if (expand_linebuf())
+			/*
+			 * Match the byte loop: the current character has been read,
+			 * and the line ends before it.
+			 */
+			ch_forw_skip(1);
+			new_pos = ch_tell();
+			break;
+		}
+		nl = (constant unsigned char *) memchr(span, '\n', avail);
+		take = (nl == NULL) ? avail : (size_t) (nl - span);
+		if (read_len != size_t_null && read_len > 0 && n + take >= read_len)
+		{
+			size_t need = read_len - n;
+			if (need < take)
+				take = need;
+			if (store)
 			{
-				/*
-				 * Overflowed the input buffer.
-				 * Pretend the line ended here.
-				 */
-				new_pos = ch_tell() - 1;
-				break;
+				while (n + take > size_linebuf - 1)
+				{
+					if (expand_linebuf())
+					{
+						/*
+						 * Overflowed the input buffer.
+						 * Pretend the line ended here.
+						 */
+						take = size_linebuf - 1 - n;
+						break;
+					}
+				}
+				memcpy(linebuf.buf + n, span, take);
 			}
-		}
-		linebuf.buf[n++] = (char) c;
-		if (read_len != size_t_null && read_len > 0 && n >= read_len)
-		{
+			n += take;
+			ch_forw_skip(take);
 			new_pos = ch_tell();
 			break;
 		}
-		c = ch_forw_get();
+		if (store)
+		{
+			while (n + take > size_linebuf - 1)
+			{
+				if (expand_linebuf())
+				{
+					/*
+					 * Overflowed the input buffer.
+					 * Pretend the line ended here.
+					 */
+					take = size_linebuf - 1 - n;
+					memcpy(linebuf.buf + n, span, take);
+					n += take;
+					ch_forw_skip(take);
+					new_pos = ch_tell();
+					goto done;
+				}
+			}
+			memcpy(linebuf.buf + n, span, take);
+		}
+		n += take;
+		if (nl != NULL)
+		{
+			ch_forw_skip(take + 1);
+			new_pos = ch_tell();
+			break;
+		}
+		ch_forw_skip(take);
 	}
-	linebuf.buf[n] = '\0';
+done:
+	if (store)
+		linebuf.buf[n] = '\0';
 	if (linep != NULL)
 		*linep = linebuf.buf;
 	if (line_lenp != NULL)
@@ -2110,62 +2169,92 @@ public POSITION forw_raw_line(POSITION curr_pos, constant char **linep, size_t *
 public POSITION back_raw_line(POSITION curr_pos, constant char **linep, size_t *line_lenp)
 {
 	size_t n;
-	int c;
 	POSITION new_pos;
+	lbool store;
+	lbool overflow;
 
 	if (curr_pos == NULL_POSITION || curr_pos <= ch_zero() ||
 		ch_seek(curr_pos-1))
 		return (NULL_POSITION);
 
 	set_line_contig_pos(NULL_POSITION);
+	store = (linep != NULL || line_lenp != NULL);
 	n = size_linebuf;
-	linebuf.buf[--n] = '\0';
+	if (store)
+		linebuf.buf[--n] = '\0';
 	for (;;)
 	{
-		c = ch_back_get();
-		if (c == '\n' || ABORT_SIGS())
+		size_t avail;
+		constant unsigned char *span = ch_back_span(&avail);
+		size_t i;
+		size_t take;
+
+		if (span == NULL || avail == 0)
 		{
-			/*
-			 * This is the newline ending the previous line.
-			 * We have hit the beginning of the line.
-			 */
-			new_pos = ch_tell() + 1;
-			break;
-		}
-		if (c == EOI)
-		{
-			/*
-			 * We have hit the beginning of the file.
-			 * This must be the first line in the file.
-			 * This must, of course, be the beginning of the line.
-			 */
 			new_pos = ch_zero();
 			break;
 		}
-		if (n <= 0)
+		if (ABORT_SIGS())
 		{
-			size_t old_size_linebuf = size_linebuf;
-			char *fm;
-			char *to;
-			if (expand_linebuf())
+			/*
+			 * Match the byte loop: step back over one character,
+			 * then end the line after it.
+			 */
+			ch_back_skip(1);
+			new_pos = ch_tell() + 1;
+			break;
+		}
+		/* Find the last newline in the span. */
+		take = avail;
+		for (i = avail;  i > 0;  i--)
+		{
+			if (span[i-1] == '\n')
 			{
-				/*
-				 * Overflowed the input buffer.
-				 * Pretend the line ended here.
-				 */
-				new_pos = ch_tell() + 1;
+				take = avail - i;
 				break;
 			}
-			/*
-			 * Shift the data to the end of the new linebuf.
-			 */
-			for (fm = linebuf.buf + old_size_linebuf - 1,
-			      to = linebuf.buf + size_linebuf - 1;
-			     fm >= linebuf.buf;  fm--, to--)
-				*to = *fm;
-			n = size_linebuf - old_size_linebuf;
 		}
-		linebuf.buf[--n] = (char) c;
+		overflow = FALSE;
+		if (store)
+		{
+			while (take > n)
+			{
+				size_t old_size_linebuf = size_linebuf;
+				char *fm;
+				char *to;
+				if (expand_linebuf())
+				{
+					/*
+					 * Overflowed the input buffer.
+					 * Pretend the line ended here.
+					 */
+					overflow = TRUE;
+					take = n;
+					break;
+				}
+				for (fm = linebuf.buf + old_size_linebuf - 1,
+				      to = linebuf.buf + size_linebuf - 1;
+				     fm >= linebuf.buf;  fm--, to--)
+					*to = *fm;
+				n += size_linebuf - old_size_linebuf;
+			}
+			memcpy(linebuf.buf + n - take, span + avail - take, take);
+		}
+		if (store)
+			n -= take;
+		if (overflow)
+		{
+			ch_back_skip(take);
+			new_pos = ch_tell() + 1;
+			break;
+		}
+		if (i > 0 && span[i-1] == '\n')
+		{
+			ch_back_skip(take + 1);
+			new_pos = ch_tell() + 1;
+			break;
+		}
+		ch_back_skip(avail);
 	}
 	if (linep != NULL)
 		*linep = &linebuf.buf[n];

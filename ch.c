@@ -515,6 +515,124 @@ static lbool buffered(BLOCKNUM block)
 }
 
 /*
+ * Return a pointer to the bytes starting at the current position,
+ * limited to the current buffer block, and set *lenp to the number
+ * of bytes available there. Return NULL at end of file.
+ */
+public constant unsigned char * ch_forw_span(size_t *lenp)
+{
+	struct buf *bp;
+
+	if (ch_get() == EOI)
+		return (NULL);
+	bp = bufnode_buf(ch_bufhead);
+	*lenp = bp->datasize - ch_offset;
+	return (bp->data + ch_offset);
+}
+
+/*
+ * Advance the current position by n bytes, where n is no larger than
+ * the length returned by the last ch_forw_span call.
+ */
+public void ch_forw_skip(size_t n)
+{
+	ch_offset += n;
+	if (ch_offset >= LBUFSIZE)
+	{
+		ch_block++;
+		ch_offset = 0;
+	}
+}
+
+/*
+ * Return a pointer to the start of the bytes preceding the current
+ * position within one buffer block, and set *lenp to the number of
+ * those bytes. If the current position is at the start of a block,
+ * the preceding block is used. Return NULL at the beginning of the
+ * file, or if the preceding block is no longer buffered.
+ * The current position is not changed.
+ */
+public constant unsigned char * ch_back_span(size_t *lenp)
+{
+	struct buf *bp;
+	struct bufnode *bn;
+	int h;
+	BLOCKNUM block;
+	size_t end;
+
+	if (thisfile == NULL)
+		return (NULL);
+	if (ch_offset > 0)
+	{
+		block = ch_block;
+		end = ch_offset;
+	} else
+	{
+		if (ch_block <= 0)
+			return (NULL);
+		if (!(ch_flags & CH_CANSEEK) && !buffered(ch_block-1))
+			return (NULL);
+		block = ch_block - 1;
+		end = LBUFSIZE;
+	}
+	h = BUFHASH(block);
+	FOR_BUFS_IN_CHAIN(h, bn)
+	{
+		bp = bufnode_buf(bn);
+		if (bp->block == block)
+		{
+			if (end > bp->datasize)
+				end = bp->datasize;
+			*lenp = end;
+			return (bp->data);
+		}
+	}
+	/*
+	 * Block is not buffered. Load it by seeking to its start
+	 * and reading one byte, then restore the current position.
+	 */
+	{
+		BLOCKNUM save_block = ch_block;
+		size_t save_offset = ch_offset;
+		ch_block = block;
+		ch_offset = 0;
+		if (ch_get() == EOI)
+		{
+			ch_block = save_block;
+			ch_offset = save_offset;
+			return (NULL);
+		}
+		bp = bufnode_buf(ch_bufhead);
+		if (end > bp->datasize)
+			end = bp->datasize;
+		*lenp = end;
+		ch_block = save_block;
+		ch_offset = save_offset;
+		return (bp->data);
+	}
+}
+
+/*
+ * Move the current position back by n bytes, where n is no larger than
+ * the length returned by the last ch_back_span call.
+ */
+public void ch_back_skip(size_t n)
+{
+	if (n == 0)
+		return;
+	if (ch_offset >= n)
+	{
+		ch_offset -= n;
+		return;
+	}
+	/*
+	 * The span was in the previous block.
+	 */
+	ch_block--;
+	ch_offset = LBUFSIZE - n;
+}
+
+/*
  * Seek to a specified position in the file.
  * Return 0 if successful, non-zero if can't seek there.
  */
