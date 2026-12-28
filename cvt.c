@@ -91,6 +91,136 @@ static lbool cvt_backc(char *odst, char **pdst, constant char *floor)
 }
 
 /*
+ * Return TRUE if cvt_text would copy the string unchanged.
+ */
+static lbool cvt_unchanged(constant char *osrc, size_t len, int ops)
+{
+	size_t i = 0;
+
+	lbool ascii_omit = ((ops & CVT_OMIT) && utf_mode && ascii_omit_char());
+
+	if ((ops & CVT_CRLF) && len > 0 && osrc[len-1] == '\r')
+		return (FALSE);
+
+	while (i < len)
+	{
+		unsigned char c = (unsigned char) osrc[i];
+		if (c < 0x80 || !utf_mode)
+		{
+			if (c < ' ' || c >= 0x7f ||
+			    ((ops & CVT_TO_LC) && c >= 'A' && c <= 'Z') || ascii_omit)
+			{
+				if ((ops & CVT_BS) && c == '\b')
+					return (FALSE);
+				if ((ops & CVT_ANSI) && (c == ESC || (!utf_mode && c == CSI)))
+					return (FALSE);
+				if ((ops & CVT_TO_LC) && c >= 'A' && c <= 'Z')
+					return (FALSE);
+				if (ascii_omit && is_omit_char(c))
+					return (FALSE);
+			}
+			i++;
+			continue;
+		}
+		{
+			constant char *p = osrc + i;
+			constant char *csrc = p;
+			LWCHAR ch = step_charc(&p, +1, osrc + len);
+			if ((ch >= 0xD800 && ch <= 0xDFFF) || ch > 0x10FFFF)
+			{
+				p = csrc + 1;
+				ch = (LWCHAR) c;
+			}
+			if (p == csrc + 1)
+				return (FALSE); /* Invalid UTF-8 byte; put_wchar re-encodes it. */
+			if ((ops & CVT_ANSI) && IS_CSI_START(ch))
+				return (FALSE);
+			if ((ops & CVT_OMIT) && is_omit_char(ch))
+				return (FALSE);
+			i = ptr_diff(p, osrc);
+		}
+	}
+	return (TRUE);
+}
+
+/*
+ * Convert a line that contains ANSI sequences but no backspaces,
+ * copying the other characters and dropping the sequences.
+ * Return FALSE if the line needs the general conversion.
+ */
+static lbool cvt_ansi_copy(mutable char *odst, constant char *osrc, mutable int *chpos, mutable size_t *lenp, int ops, constant char *src_end)
+{
+	constant char *src;
+	char *dst = odst;
+	lbool ascii_omit = ((ops & CVT_OMIT) && utf_mode && ascii_omit_char());
+
+	if ((ops & CVT_BS) && memchr(osrc, '\b', ptr_diff(src_end, osrc)) != NULL)
+		return (FALSE);
+	for (src = osrc;  src < src_end;  )
+	{
+		constant char *csrc = src;
+		size_t src_pos = ptr_diff(src, osrc);
+		unsigned char c = (unsigned char) *src;
+		LWCHAR ch;
+		if (c >= ' ' && c < 0x7f && c != ESC &&
+		    !((ops & CVT_TO_LC) && c >= 'A' && c <= 'Z') && !ascii_omit)
+		{
+			/* Common case: a printable ASCII character is copied unchanged. */
+			if (chpos != NULL)
+				chpos[ptr_diff(dst, odst)] = (int) src_pos;
+			*dst++ = (char) c;
+			src++;
+			continue;
+		}
+		if (c < 0x80 || !utf_mode)
+		{
+			ch = c;
+			src++;
+		} else
+		{
+			ch = step_charc(&src, +1, src_end);
+			if ((ch >= 0xD800 && ch <= 0xDFFF) || ch > 0x10FFFF)
+			{
+				src = csrc + 1;
+				ch = c;
+			}
+		}
+		if ((ops & CVT_ANSI) && IS_CSI_START(ch))
+		{
+			src = skip_ansi_seq(ch, src, src_end);
+			continue;
+		}
+		if (utf_mode && c >= 0x80 && src == csrc + 1)
+			return (FALSE); /* Invalid UTF-8 byte; put_wchar re-encodes it. */
+		if ((ops & CVT_OMIT) && utf_mode && (ascii_omit || ch >= 0x80) && is_omit_char(ch))
+			return (FALSE);
+		{
+			char *cdst = dst;
+			size_t dst_pos = ptr_diff(dst, odst);
+			if ((ops & CVT_TO_LC) && IS_UPPER(ch))
+				ch = TO_LOWER(ch);
+			if (src == csrc + 1 && ch == c)
+				*dst++ = (char) ch;
+			else
+				put_wchar(&dst, ch);
+			if (chpos != NULL)
+			{
+				while (cdst++ < dst)
+					chpos[dst_pos++] = (int) src_pos;
+			}
+		}
+	}
+	if (chpos != NULL)
+		chpos[ptr_diff(dst, odst)] = (int) ptr_diff(src, osrc);
+	if ((ops & CVT_CRLF) && dst > odst && dst[-1] == '\r')
+		dst--;
+	*dst = '\0';
+	if (lenp != NULL)
+		*lenp = ptr_diff(dst, odst);
+	return (TRUE);
+}
+
+/*
  * Convert text.  Perform the transformations specified by ops.
  * Returns converted text in odst.  The original offset of each
  * odst character (when it was in osrc) is returned in the chpos array.
@@ -108,6 +238,24 @@ public void cvt_text(mutable char *odst, constant char *osrc, mutable int *chpos
 		src_end = osrc + *lenp;
 	else
 		src_end = osrc + strlen(osrc);
+
+	if (cvt_unchanged(osrc, ptr_diff(src_end, osrc), ops))
+	{
+		size_t len = ptr_diff(src_end, osrc);
+		size_t i;
+		memcpy(odst, osrc, len);
+		odst[len] = '\0';
+		if (chpos != NULL)
+		{
+			for (i = 0;  i <= len;  i++)
+				chpos[i] = (int) i;
+		}
+		if (lenp != NULL)
+			*lenp = len;
+		return;
+	}
+	if ((ops & CVT_ANSI) && cvt_ansi_copy(odst, osrc, chpos, lenp, ops, src_end))
+		return;
 
 	for (src = osrc, dst = odst;  src < src_end;  )
 	{
