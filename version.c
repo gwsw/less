@@ -1238,7 +1238,7 @@ v717  12/26/26  fix subpattern matching with GNU regex library; remove '+'
                 inappropriate "Search hit bottom" message; fix ++ option;
                 accept TAB as space in modelines; fix % in shell cmd from help.
 v718            Double % and # when TAB-completing; fix TAB while entering
-                option parameter.
+                option parameter; make | cmd expand % and #.
 */
 
 char version[] = "718x";

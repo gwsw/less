@@ -688,6 +688,11 @@ You can type \*^N in place of <m> in order to enter
 a line number instead of a mark character.
 If a \*^P (CONTROL-P) is entered at the start of the shell command,
 no "done" message is printed after the shell command is executed.
+A percent sign (%) in the shell command is replaced by the name of the
+current file.
+Two consecutive percent signs (%%) are replaced with a single percent sign.
+A pound sign (#) is replaced by the name of the previously examined file.
+Two consecutive pound signs (##) are replaced with a single pound sign.
 .IP "|| <\fIm1\fP> <\fIm2\fP> \fIshell-command\fP"
 Like "|", pipes a section of the input file to the given shell command.
 The section of the file to be piped is between the two lines marked

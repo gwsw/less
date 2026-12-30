@@ -44,6 +44,8 @@
 
 * Disallow -t and -T options when LESSSECURE is set.
 
+* Change | command to expand % and # like the ! command does.
+
 * Make | command print done message before restoring alternate screen,
   so any output from the piped command can be seen.
 

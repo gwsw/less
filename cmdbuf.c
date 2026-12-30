@@ -1265,7 +1265,7 @@ static int cmd_complete(int action)
 		/*
 		 * Insert trial completion.
 		 */
-		if (cmd_istr(tk_trial, curr_mlist == ml_examine) != CC_OK)
+		if (cmd_istr(tk_trial, curr_mlist == ml_examine || curr_mlist == ml_shell) != CC_OK)
 			goto fail;
 		/*
 		 * If it is a directory, append a slash.

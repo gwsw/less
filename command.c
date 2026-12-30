@@ -367,11 +367,19 @@ static void exec_mca(void)
 #if PIPEC
 	case A_PIPE: {
 		constant char *done_msg = (*cbuf == CONTROL('P')) ? NULL : LM(pipe_done);
+		char *cmd;
 		if (done_msg == NULL)
 			++cbuf;
+		cmd = fexpand(cbuf);
+		if (cmd == NULL)
+		{
+			error(LM(Cannot_quote_filename), NULL_PARG);
+			break;
+		}
 		if (!secure_allow(SF_PIPE))
 			break;
-		(void) pipe_pos(cbuf, pipe_pos1, pipe_pos2, done_msg);
+		(void) pipe_pos(cmd, pipe_pos1, pipe_pos2, done_msg);
+		free(cmd);
 		break; }
 #endif
 	}
