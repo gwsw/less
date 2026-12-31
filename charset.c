@@ -943,6 +943,23 @@ public lbool is_wide_char(LWCHAR ch)
 }
 
 /*
+ * Return TRUE if any ASCII character is omittable.
+ * The built-in omit table starts above ASCII, so this depends only on
+ * user-defined omit ranges.
+ */
+public lbool ascii_omit_char(void)
+{
+	unsigned int i;
+
+	for (i = 0;  i < user_omit_table.count;  i++)
+	{
+		if (user_omit_table.table[i].first < 0x80)
+			return (TRUE);
+	}
+	return (FALSE);
+}
+
+/*
  * Is this an omittable character?
  */
 public lbool is_omit_char(LWCHAR ch)

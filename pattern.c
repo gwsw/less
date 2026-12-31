@@ -295,6 +295,49 @@ static int match(constant char *pattern, size_t pattern_len, constant char *buf,
 }
 
 /*
+ * Return TRUE if pattern is a literal string under POSIX extended regex.
+ */
+static lbool literal_pattern(constant char *pattern)
+{
+	for (;  *pattern != '\0';  pattern++)
+	{
+		switch (*pattern)
+		{
+		case '.': case '[': case '\\': case '(': case ')':
+		case '*': case '+': case '?': case '{': case '|':
+		case '^': case '$':
+			return (FALSE);
+		default:
+			break;
+		}
+	}
+	return (TRUE);
+}
+
+/*
+ * Find the first occurrence of pattern in buf.
+ */
+static constant char * find_literal(constant char *pattern, size_t pattern_len, constant char *buf, size_t buf_len)
+{
+	size_t i;
+
+	if (pattern_len == 0)
+		return (buf);
+	if (pattern_len > buf_len)
+		return (NULL);
+	for (i = 0;  i + pattern_len <= buf_len;  )
+	{
+		constant char *p = (constant char *) memchr(buf + i, (unsigned char) pattern[0], buf_len - pattern_len + 1 - i);
+		if (p == NULL)
+			return (NULL);
+		if (memcmp(p, pattern, pattern_len) == 0)
+			return (p);
+		i = ptr_diff(p, buf) + 1;
+	}
+	return (NULL);
+}
+
+/*
  * Perform a pattern match with the previously compiled pattern.
  * Set sp[0] and ep[0] to the start and end of the matched string.
  * Set sp[i] and ep[i] to the start and end of the i-th matched subpattern.
@@ -310,6 +353,22 @@ static lbool match_pattern1(PATTERN_TYPE pattern, constant char *tpattern, const
 #endif
 	if (search_type & SRCH_NO_REGEX)
 		matched = match(tpattern, strlen(tpattern), line + line_off, line_len - line_off, &sp, &ep, nsp);
+#if HAVE_POSIX_REGCOMP
+	else if (!is_caseless && literal_pattern(tpattern))
+	{
+		size_t pattern_len = strlen(tpattern);
+		constant char *found = find_literal(tpattern, pattern_len, line + line_off, (size_t) (line_len - line_off));
+		if (found == NULL)
+		{
+			matched = 0;
+		} else
+		{
+			matched = 1;
+			*sp++ = found;
+			*ep++ = found + pattern_len;
+		}
+	}
+#endif
 	else
 	{
 #if HAVE_GNU_REGEX

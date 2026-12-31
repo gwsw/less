@@ -77,6 +77,8 @@ static LWCHAR pendc;
 static POSITION pendpos;
 static constant char *end_ansi_chars;
 static constant char *mid_ansi_chars;
+static char end_ansi_table[128];
+static char mid_ansi_table[128];
 static constant char *osc_ansi_chars;
 static int osc_ansi_allow_count;
 static long *osc_ansi_allow;
@@ -222,6 +224,16 @@ public void init_line(void)
 		osc_ansi_allow = (long *) xbuf.data;
 		if (bad)
 			error(LM(invalid_number_in_LESSANSIOSCALLOW), NULL_PARG);
+	}
+
+	{
+		constant char *p;
+		for (p = end_ansi_chars;  *p != '\0';  p++)
+			if ((unsigned char) *p < 128)
+				end_ansi_table[(unsigned char) *p] = 1;
+		for (p = mid_ansi_chars;  *p != '\0';  p++)
+			if ((unsigned char) *p < 128)
+				mid_ansi_table[(unsigned char) *p] = 1;
 	}
 
 	linebuf.buf = (char *) ecalloc(LINEBUF_SIZE, sizeof(char));
@@ -748,7 +760,7 @@ public lbool is_ansi_end(LWCHAR ch)
 {
 	if (!is_ascii_char(ch))
 		return (FALSE);
-	return (ch != 0 && strchr(end_ansi_chars, (char) ch) != NULL);
+	return (ch != 0 && end_ansi_table[(unsigned char) ch]);
 }
 
 /*
@@ -760,7 +772,7 @@ public lbool is_ansi_middle(LWCHAR ch)
 		return (FALSE);
 	if (is_ansi_end(ch))
 		return (FALSE);
-	return (ch != 0 && strchr(mid_ansi_chars, (char) ch) != NULL);
+	return (ch != 0 && mid_ansi_table[(unsigned char) ch]);
 }
 
 /*
@@ -972,6 +984,27 @@ public osc8_state ansi_osc8_state(struct ansi_state *pansi)
 public void ansi_done(struct ansi_state *pansi)
 {
 	free(pansi);
+}
+
+/*
+ * Skip the ANSI escape sequence that starts with ch.
+ * src points just past ch. Return the position after the sequence.
+ */
+public constant char * skip_ansi_seq(LWCHAR ch, constant char *src, constant char *src_end)
+{
+	struct ansi_state ansi;
+
+	ansi.ostate = OSC_START;
+	ansi.otype = 0;
+	ansi.escs_in_seq = 0;
+	ansi.in_osc8_link_before = FALSE;
+	while (src < src_end)
+	{
+		if (ansi_step(&ansi, ch) != ANSI_MID)
+			break;
+		ch = step_charc(&src, +1, src_end);
+	}
+	return (src);
 }
 
 /*

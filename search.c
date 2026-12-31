@@ -1249,7 +1249,7 @@ public POSITION search_pos(int search_type)
  * If so, add an entry to the filter list.
  */
 #if HILITE_SEARCH
-static lbool matches_filters(POSITION pos, char *cline, size_t line_len, int *chpos, POSITION linepos, constant char **sp, constant char **ep, int nsp)
+static lbool matches_filters(POSITION pos, char *cline, size_t line_len, POSITION linepos, constant char **sp, constant char **ep, int nsp)
 {
 	struct pattern_info *filter;
 
@@ -1264,8 +1264,6 @@ static lbool matches_filters(POSITION pos, char *cline, size_t line_len, int *ch
 			hl.hl_endpos = pos;
 			hl.hl_attr = 0;
 			add_hilite(&filter_anchor, &hl);
-			free(cline);
-			free(chpos);
 			return (TRUE);
 		}
 	}
@@ -1554,10 +1552,17 @@ static void osc8_shift_visible(void)
 /*
  * Search a subset of the file, specified by start/end position.
  */
+static char *srch_cline = NULL;
+static size_t srch_cline_size = 0;
+static int *srch_chpos = NULL;
+static size_t srch_chpos_size = 0;
+
 static int search_range(POSITION pos, POSITION endpos, int search_type, int matches, int maxlines, POSITION *plinepos, POSITION *pendpos, POSITION *plastlinepos)
 {
 	constant char *line;
 	char *cline;
+	constant char *raw_line;
+	size_t raw_len;
 	size_t line_len;
 	LINENUM linenum;
 	#define NSP (NUM_SEARCH_COLORS+2)
@@ -1715,9 +1720,16 @@ static int search_range(POSITION pos, POSITION endpos, int search_type, int matc
 		 */
 		cvt_ops = get_cvt_ops(search_type);
 		cvt_len = cvt_length(line_len, cvt_ops);
-		cline = (char *) ecalloc(1, cvt_len);
-		chpos = cvt_alloc_chpos(cvt_len);
-		cvt_text(cline, line, chpos, &line_len, cvt_ops);
+		if (cvt_len > srch_cline_size)
+		{
+			free(srch_cline);
+			srch_cline = (char *) ecalloc(1, cvt_len);
+			srch_cline_size = cvt_len;
+		}
+		cline = srch_cline;
+		raw_line = line;
+		raw_len = line_len;
+		cvt_text(cline, line, NULL, &line_len, cvt_ops);
 
 #if HILITE_SEARCH
 		/*
@@ -1729,7 +1741,7 @@ static int search_range(POSITION pos, POSITION endpos, int search_type, int matc
 		   ((search_type & SRCH_FIND_ALL) ||
 		     prep_startpos == NULL_POSITION ||
 		     linepos < prep_startpos || linepos >= prep_endpos)) {
-			if (matches_filters(pos, cline, line_len, chpos, linepos, sp, ep, NSP))
+			if (matches_filters(pos, cline, line_len, linepos, sp, ep, NSP))
 				continue;
 		}
 #endif
@@ -1747,7 +1759,18 @@ static int search_range(POSITION pos, POSITION endpos, int search_type, int matc
 			{
 				/*
 				 * Got a match.
+				 * chpos is only needed to map match offsets back to file positions.
 				 */
+				size_t cvt_len2 = cvt_length(raw_len, cvt_ops);
+				size_t tmp_len = raw_len;
+				if (cvt_len2 > srch_chpos_size)
+				{
+					free(srch_chpos);
+					srch_chpos = cvt_alloc_chpos(cvt_len2);
+					srch_chpos_size = cvt_len2;
+				}
+				chpos = srch_chpos;
+				cvt_text(cline, raw_line, chpos, &tmp_len, cvt_ops);
 				if (search_type & SRCH_FIND_ALL)
 				{
 #if HILITE_SEARCH
@@ -1808,16 +1831,12 @@ static int search_range(POSITION pos, POSITION endpos, int search_type, int matc
 								*plastlinepos = get_lastlinepos(linepos, linepos + chpos[end_off] + skip_bytes, (int) sheight);
 						}
 					}
-					free(cline);
-					free(chpos);
 					if (plinepos != NULL)
 						*plinepos = linepos;
 					return (0);
 				}
 			}
 		}
-		free(cline);
-		free(chpos);
 	}
 }
 
