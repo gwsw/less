@@ -1,5 +1,6 @@
 CC ?= gcc
 CFLAGS ?= -Wall -O2
+CPPFLAGS ?= -I..
 LDFLAGS ?=
 TERMLIB ?= $(shell ( grep '^LIBS *=' ../Makefile || grep '^LIBS *=' ../obj/Makefile || echo 'LIBS=-lncurses' ) 2>/dev/null | sed -e 's/LIBS *=//' -e 's/$$(LIBSAN)//' )
 srcdir ?= .
@@ -17,7 +18,7 @@ LT_SCREEN_OBJ = $(patsubst %.c,%.o,$(LT_SCREEN_SRC))
 lt_screen: $(LT_SCREEN_OBJ)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o lt_screen $(LT_SCREEN_OBJ) $(LIBS)
 
-HDR = lesstest.h lt_types.h wchar.h
+HDR = lesstest.h lt_types.h wchar.h ../defines.h
 *.o: $(HDR)
 
 echo_distfiles:
