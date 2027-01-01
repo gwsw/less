@@ -16,6 +16,9 @@
 #include "less.h"
 #include "cmd.h"
 
+/* Assume tgetflag returns same success value as tgetent. */
+#define TGETFLAG_OK TGETENT_OK
+
 #if MSDOS_COMPILER
 #include "pckeys.h"
 #if MSDOS_COMPILER==MSOFTC
@@ -826,7 +829,7 @@ static int ltgetflag(constant char *tiname, constant char *tcname)
 #if USE_TERMINFO
 	return tiname == NULL ? 0 : tigetflag(tiname);
 #else
-	return tcname == NULL ? 0 : tgetflag(tcname);
+	return tcname == NULL ? 0 : (tgetflag(tcname) == TGETFLAG_OK);
 #endif
 }
 

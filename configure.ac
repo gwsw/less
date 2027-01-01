@@ -207,6 +207,14 @@ if test "$have_terminfo" = yes; then
   AC_DEFINE(HAVE_TERMINFO) AC_MSG_RESULT(yes) ; else AC_MSG_RESULT(no)
 fi
 
+AC_MSG_CHECKING(return value from successful tgetent)
+AC_RUN_IFELSE([AC_LANG_SOURCE([[
+$include_termcap_h
+int main() {
+char buf[2048]; int r = tgetent(buf, "thisterminaldoesnotexist"); exit(r!=0); }
+]])],[tgetent_ok=0;AC_MSG_RESULT(nonstandard: zero)],[tgetent_ok=1;AC_MSG_RESULT(standard: nonzero)],[tgetent_ok=1;AC_MSG_RESULT(cross-compiling; assume nonzero)])
+AC_DEFINE_UNQUOTED(TGETENT_OK, $tgetent_ok)
+
 fi
 
 # Autoheader templates for symbols defined later by AC_DEFINE.
@@ -274,6 +282,8 @@ AH_TEMPLATE([EDIT_PGM],
 	[Define EDIT_PGM to your editor.])
 AH_TEMPLATE([SECURE_COMPILE],
 	[Define SECURE_COMPILE=1 to build a secure version of less.])
+AH_TEMPLATE([TGETENT_OK],
+	[Return value of successful tgetent() call.])
 
 # Checks for identifiers.
 AC_MSG_CHECKING(for const)
@@ -664,12 +674,6 @@ AH_TOP([
 #endif
 
 /* Settings always true on Unix.  */
-
-/*
- * The value returned from tgetent on success.
- * Some HP-UX systems return 0 on success.
- */
-#define TGETENT_OK  1
 
 /*
  * HAVE_SYS_TYPES_H is 1 if your system has <sys/types.h>.

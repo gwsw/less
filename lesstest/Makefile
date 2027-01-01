@@ -2,6 +2,10 @@ CC ?= gcc
 CFLAGS ?= -Wall -O2
 LDFLAGS ?=
 TERMLIB ?= $(shell ( grep '^LIBS *=' ../Makefile || grep '^LIBS *=' ../obj/Makefile || echo 'LIBS=-lncurses' ) 2>/dev/null | sed -e 's/LIBS *=//' -e 's/$$(LIBSAN)//' )
+TGETENT_OK ?= $(shell ( sed -n 's/^#define *TGETENT_OK *\(.*\)/\1/p' ../defines.h || sed -n 's/^#define *TGETENT_OK *\(.*\)/\1/p' ../obj/defines.h || echo 1 ) 2>/dev/null )
+
+CFLAGS += -DTGETENT_OK=$(TGETENT_OK)
+
 srcdir ?= .
 
 all: lesstest lt_screen 
