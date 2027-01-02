@@ -74,6 +74,7 @@ static int overstrike;  /* Next char should overstrike previous char */
 static int last_overstrike = AT_NORMAL;
 static size_t backc_end;  /* End of the char cluster removed by backc */
 static struct xbuffer overstrike_tail;  /* Trailing zero-width chars of an overstruck char */
+static size_t overstrike_tail_len;  /* Number of trailing bytes last appended on overstrike */
 static lbool is_null_line;  /* There is no current line */
 static LWCHAR pendc;
 static POSITION pendpos;
@@ -1507,6 +1508,8 @@ static int do_append(LWCHAR ch, constant char *rep, POSITION pos)
 {
 	int a = AT_NORMAL;
 	int in_overstrike = overstrike;
+	size_t tail_len = overstrike_tail_len;
+	overstrike_tail_len = 0;
 
 	if ((ctldisp == OPT_ONPLUS || pos == NULL_POSITION) && line_ansi == NULL)
 	{
@@ -1588,9 +1591,11 @@ static int do_append(LWCHAR ch, constant char *rep, POSITION pos)
 	{
 		if (   is_composing_char(ch)
 		    || is_combining_char(get_wchar(&linebuf.buf[linebuf.end]), ch))
+		{
 			/* Continuation of the same overstrike.  */
 			a = last_overstrike;
-		else
+			linebuf.end -= tail_len;
+		} else
 			overstrike = 0;
 	}
 
@@ -1624,6 +1629,7 @@ static int do_append(LWCHAR ch, constant char *rep, POSITION pos)
 			size_t i;
 			for (i = 0;  i < overstrike_tail.end;  i++)
 				add_linebuf((char) overstrike_tail.data[i], a, 0);
+			overstrike_tail_len = overstrike_tail.end;
 			xbuf_reset(&overstrike_tail);
 		}
 	}

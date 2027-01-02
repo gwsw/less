@@ -85,7 +85,7 @@ void display_screen(const byte* img, int imglen, int screen_width, int screen_he
 			store_wchar(&cp, ch);
 			fwrite(cbuf, 1, cp-cbuf, stdout);
 		}
-		if (++x >= screen_width) {
+		if (!is_composing_char(ch) && ++x >= screen_width) {
 			printf("\n");
 			x = 0;
 			if (++y >= screen_height)
@@ -132,7 +132,7 @@ void display_screen_debug(const byte* img, int imglen, int screen_width, int scr
 			fwrite(&ch, 1, 1, stderr);
 		else
 			fprintf(stderr, "<%lx>", (unsigned long) ch);
-		if (++x >= screen_width) {
+		if (!is_composing_char(ch) && ++x >= screen_width) {
 			fprintf(stderr, "\n");
 			sol = 1;
 			x = 0;
