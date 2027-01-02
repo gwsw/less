@@ -411,6 +411,9 @@
 
 * Fix incorrect TAB behavior while entering option parameter (github #974).
 
+* Fix first n command with a pattern from history skipping the top line
+  (github #867).
+
 ======================================================================
 
 	Major changes between "less" versions 704 and 710
