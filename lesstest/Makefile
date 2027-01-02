@@ -6,7 +6,7 @@ srcdir ?= .
 
 all: lesstest lt_screen 
 
-LESSTEST_SRC = display.c env.c lesstest.c parse.c pipeline.c log.c run.c term.c wchar.c
+LESSTEST_SRC = display.c env.c lesstest.c parse.c pipeline.c log.c run.c term.c wchar.c unicode.c
 LESSTEST_OBJ = $(patsubst %.c,%.o,$(LESSTEST_SRC))
 
 lesstest: $(LESSTEST_OBJ)

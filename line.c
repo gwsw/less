@@ -72,6 +72,9 @@ static int right_column;
 static lbool right_in_osc8; /* in_osc8_link at right_curr */
 static int overstrike;  /* Next char should overstrike previous char */
 static int last_overstrike = AT_NORMAL;
+static size_t backc_end;  /* End of the char cluster removed by backc */
+static struct xbuffer overstrike_tail;  /* Trailing zero-width chars of an overstruck char */
+static size_t overstrike_tail_len;  /* Number of trailing bytes last appended on overstrike */
 static lbool is_null_line;  /* There is no current line */
 static LWCHAR pendc;
 static POSITION pendpos;
@@ -229,6 +232,7 @@ public void init_line(void)
 	size_linebuf = LINEBUF_SIZE;
 	xbuf_init(&shifted_ansi);
 	xbuf_init(&last_ansi);
+	xbuf_init(&overstrike_tail);
 	for (ax = 0;  ax < NUM_LAST_ANSIS;  ax++)
 		xbuf_init(&last_ansis[ax]);
 	curr_last_ansi = 0;
@@ -702,6 +706,7 @@ static int backc(void)
 			break;
 		ch = prev_ch;
 	}
+	backc_end = save_end;
 	return (1);
 }
 
@@ -1503,6 +1508,8 @@ static int do_append(LWCHAR ch, constant char *rep, POSITION pos)
 {
 	int a = AT_NORMAL;
 	int in_overstrike = overstrike;
+	size_t tail_len = overstrike_tail_len;
+	overstrike_tail_len = 0;
 
 	if ((ctldisp == OPT_ONPLUS || pos == NULL_POSITION) && line_ansi == NULL)
 	{
@@ -1531,6 +1538,7 @@ static int do_append(LWCHAR ch, constant char *rep, POSITION pos)
 		 * or just replacing the character in the buffer.
 		 */
 		LWCHAR prev_ch;
+		xbuf_reset(&overstrike_tail);
 		overstrike = utf_mode ? -1 : 0;
 		if (utf_mode)
 		{
@@ -1570,13 +1578,24 @@ static int do_append(LWCHAR ch, constant char *rep, POSITION pos)
 			a |= AT_UNDERLINE;
 		}
 		/* Else we replace prev_ch, but we keep its attributes.  */
+		if (utf_mode && backc_end > linebuf.end)
+		{
+			size_t base_len = utf_len(linebuf.buf[linebuf.end]);
+			if (backc_end > linebuf.end + base_len)
+			{
+				xbuf_add_data(&overstrike_tail, &linebuf.buf[linebuf.end + base_len],
+					backc_end - linebuf.end - base_len);
+			}
+		}
 	} else if (in_overstrike < 0)
 	{
 		if (   is_composing_char(ch)
 		    || is_combining_char(get_wchar(&linebuf.buf[linebuf.end]), ch))
+		{
 			/* Continuation of the same overstrike.  */
 			a = last_overstrike;
-		else
+			linebuf.end -= tail_len;
+		} else
 			overstrike = 0;
 	}
 
@@ -1605,6 +1624,14 @@ static int do_append(LWCHAR ch, constant char *rep, POSITION pos)
 	} else
 	{
 		STORE_CHAR(ch, a, rep, pos);
+		if (in_overstrike > 0 && overstrike_tail.end > 0)
+		{
+			size_t i;
+			for (i = 0;  i < overstrike_tail.end;  i++)
+				add_linebuf((char) overstrike_tail.data[i], a, 0);
+			overstrike_tail_len = overstrike_tail.end;
+			xbuf_reset(&overstrike_tail);
+		}
 	}
 	return (0);
 }

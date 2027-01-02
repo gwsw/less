@@ -24,6 +24,7 @@ static char const* osc8_start[] = { "\033]8;", NULL };
 static char const* osc8_end[] = { "\033\\", "\7", NULL };
 
 #define NUM_LASTCH 4 // must be >= strlen(osc8_*[*])
+#define MAX_COMB 8
 static wchar lastch[NUM_LASTCH];
 static int lastch_curr = 0;
 
@@ -38,6 +39,8 @@ int usage(void) {
 
 typedef struct ScreenChar {
 	wchar ch;
+	wchar comb[MAX_COMB];
+	int ncomb;
 	Attr attr;
 	Color fg_color;
 	Color bg_color;
@@ -145,9 +148,28 @@ static int screen_incr(int* px, int* py) {
 static void screen_char_set(int x, int y, wchar ch, Attr attr, Color fg_color, Color bg_color) {
 	ScreenChar* sc = screen_char(x, y);
 	sc->ch = ch;
+	sc->ncomb = 0;
 	sc->attr = attr;
 	sc->fg_color = fg_color;
 	sc->bg_color = bg_color;
+}
+
+// Return the cell before the cursor, skipping wide character shadows.
+static ScreenChar* screen_prev_char(void) {
+	int x = screen.cx;
+	int y = screen.cy;
+	for (;;) {
+		if (x > 0)
+			--x;
+		else if (y > 0) {
+			--y;
+			x = screen.w - 1;
+		} else
+			return NULL;
+		ScreenChar* sc = screen_char(x, y);
+		if (sc->ch != WIDESHADOW_CHAR)
+			return sc;
+	}
 }
 
 static int screen_clear(int x, int y, int count) {
@@ -171,7 +193,7 @@ static int screen_read(int x, int y, int count) {
 	int fg_color = NULL_COLOR;
 	int bg_color = NULL_COLOR;
 	while (count-- > 0) {
-		byte buf[32];
+		byte buf[128];
 		byte* bufp = buf;
 		ScreenChar* sc = screen_char(x, y);
 		if (sc->attr != attr) {
@@ -194,6 +216,12 @@ static int screen_read(int x, int y, int count) {
 		if (sc->ch == '\\' || sc->ch == LTS_CHAR_ATTR || sc->ch == LTS_CHAR_FG_COLOR || sc->ch == LTS_CHAR_BG_COLOR || sc->ch == LTS_CHAR_CURSOR)
 			*bufp++ = '\\';
 		store_wchar(&bufp, sc->ch);
+		for (int i = 0; i < sc->ncomb; ++i) {
+			wchar ch = sc->comb[i];
+			if (ch == '\\' || ch == LTS_CHAR_ATTR || ch == LTS_CHAR_FG_COLOR || ch == LTS_CHAR_BG_COLOR || ch == LTS_CHAR_CURSOR)
+				*bufp++ = '\\';
+			store_wchar(&bufp, ch);
+		}
 		write(ttyout, buf, bufp-buf);
 		screen_incr(&x, &y);
 	}
@@ -360,11 +388,17 @@ static int exec_esc(wchar ch) {
 // Handles cursor movement and scrolling.
 static int add_char(wchar ch) {
 	//if (verbose) fprintf(stderr, "add (%c) %lx at %d,%d\n", (char)ch, (long)ch, screen.cx, screen.cy);
+	ScreenChar* prev = screen_prev_char();
+	int zero_width = (is_composing_char(ch) ||
+	    (prev != NULL && is_combining_char(prev->ch, ch)));
+	if (zero_width) {
+		if (prev != NULL && prev->ncomb < MAX_COMB)
+			prev->comb[prev->ncomb++] = ch;
+		return 1;
+	}
 	screen_char_set(screen.cx, screen.cy, ch, screen.curr_attr, screen.curr_fg_color, screen.curr_bg_color);
 	int fits = 1;
-	int zero_width = (is_composing_char(ch) || 
-	    (screen.cx > 0 && is_combining_char(screen_char(screen.cx-1,screen.cy)->ch, ch)));
-	if (!zero_width) {
+	{
 		fits = screen_incr(&screen.cx, &screen.cy);
 		if (fits) {
 			if (is_wide_char(ch)) {
